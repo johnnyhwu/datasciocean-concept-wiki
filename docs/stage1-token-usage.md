@@ -471,3 +471,21 @@
 - 寫卡前先用 Python 重算全部倍數、差值與範例（Track A 另獨立重算 17 組皆一致），加上 `limits.md` 先把「快 100 倍只對 Thinking」「頭條延遲用 Joint 量」「封閉式設定」「表 6／表 8 只在 4B（圖說）」掛好，Track A 第 1 輪就沒有「限定條件掉了」。
 - `verify_reader.py` 與 `reader-prompt.md` 的 `card_only_questions` 格式不一致（prompt 範例是空陣列、讀者寫字串；腳本期待物件），本次以 scratchpad 正規化副本驗證，未改腳本；待人決定修哪一邊。
 - Track A 的非 blocker 備註：速度卡 c11「4B 選擇題微輸 Thinking 0.6 分是唯一落後的地方」是 blog 在平均層級的說法，逐個 benchmark 看表 2 時 Video-MME、MLVU 仍低於 Thinking；卡忠於 blog 原句，未改。
+
+## 第二十六次實跑：vision-as-a-tool（2026-12-02，雙軌審查第二次實跑）
+
+結果：3 張卡（39 條主張，0 條 pending），附圖 4 張。撰寫者自行挑最新未建卡文章，一路做到 wiki，中間沒有停下來問人。Round 1 並行 Track A ＋ Track B，兩軌皆 0 blocker，未進 Round 2。
+
+| 類別 | subagent 個數 | token | 占比 |
+|---|---|---|---|
+| Track A（統合對證與全文審查） | 1 | 97,420 | 62.4% |
+| Track B（批次獨立讀者，3 張卡） | 1 | 58,593 | 37.6% |
+| Round 2 增量補審 | 0 | 0 | 0% |
+| **合計** | **2** | **156,013** | |
+
+沒有採用結果的 subagent：0 個。
+
+### 觀察
+
+- 這次 Track B 的 `card_only_questions` 依規定留空陣列，`verify_reader.py` 直接通過（第二十五次實跑記錄的格式不一致這次沒有發生）。
+- Track A 兩處相鄰錨點邊界備註（原則卡 c6「數學推導」vs「部落格考證」、結果卡 c10「原作者解讀」），非 `官方宣稱`，依規定不列 finding，未改。

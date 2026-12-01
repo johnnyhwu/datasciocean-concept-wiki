@@ -27,6 +27,7 @@ related:
   - policy-split-derive-questions-rules
   - claude-code-permission-blast-radius
   - jevact-pre-execution-gate
+  - typed-visual-tools-over-freeform-query
 status: active
 ---
 

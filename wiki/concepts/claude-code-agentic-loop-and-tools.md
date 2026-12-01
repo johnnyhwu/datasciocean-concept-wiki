@@ -21,6 +21,7 @@ related:
   - claude-code-permission-blast-radius
   - single-loop-progressive-disclosure
   - bash-vs-typed-tools-results
+  - vaat-comparison-bottleneck-visual-toolbox
 status: active
 ---
 
