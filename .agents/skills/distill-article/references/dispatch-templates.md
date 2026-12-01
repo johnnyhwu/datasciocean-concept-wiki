@@ -1,72 +1,68 @@
 # 派發 subagent 的訊息範本
 
-四種審查者共通的做法：
+共通原則：
+- 一律派發**全新** subagent（不帶撰寫者推理、不帶上一輪審查結果）；訊息只給提示詞路徑與變數，不貼提示詞全文。
+- 提示詞檔位於 `<repo>/.agents/skills/distill-article/references/`；訊息中所有路徑一律用**絕對路徑**。
+- 下方 `S` 代表本次工作的暫存目錄 `review/`（不進 repo）：
+  - `S/limits.md`：關鍵限制表
+  - `S/final/round1-final.json`：Track A 統合對證與全文審查輸出
+  - `S/<card>/r1-snap.md`（與 `.fp.json`）、`accepted.json`：指紋基準
+  - `S/<card>/reader.md`、`round1-reader.json`：Track B 讀者版與輸出
+  - `S/<card>/aud-r2.md`、`round2-auditor.json`：Round 2 增量補審副本與輸出
+- **永遠以腳本驗證為準**（`verify_final_audit.py`、`verify_reader.py`、`verify_audit.py`），不直接採信 subagent 的口頭摘要。
+- **節省固定成本**：Round 1 全篇只需 **2 個並行 subagent**（Track A + Track B）；Round 2 增量補審把所有改動卡併成 **1 個 subagent**。
 
-- 一律用 `Agent` 派 `general-purpose`、`run_in_background: true`、**全新** subagent；訊息只給提示詞路徑與變數，不貼提示詞全文、不附撰寫者推理或其他卡。提示詞裡「只准讀這個檔案」指資料檔，提示詞檔本身當然要讀。
-- 提示詞檔在 `.agents/skills/distill-article/references/`；訊息裡的路徑一律用絕對路徑。
-- 下面的 `S` 是本次工作 scratchpad 裡的 `review/`（不進 repo）；每張卡一個子資料夾：`S/<card>/aud.md`、`round<N>-auditor.json`、`reader.md`、`round<N>-reader.json`；全文審查放 `S/final/`；限定條件對照檔是 `S/limits.md`。
-- 並行上限 20，派不完就分批。完成通知到了，**用對應的 `verify_*.py` 驗證**，不要直接採信 subagent 回報的摘要；派完用檔案數核對應到／實到。
-- **每個 subagent 約有 40k 的固定成本**（讀提示詞與檔案），即使只審 1 條主張。所以同一輪能一起改完的主張湊齊再補審，多張卡併成一個 subagent（§2）。
-
-## 1. 對證者
-
-```
-請照提示詞檔 <repo>/.agents/skills/distill-article/references/auditor-prompt.md 的「---」線以下的內容執行對證者任務（先讀這個提示詞檔）。變數：
-- AUDITOR_COPY = S/<card>/aud.md
-- OUT_PATH = S/<card>/round1-auditor.json
-- ONLY_CLAIMS = 省略（審全部主張）
-<有附圖> 副本裡有附圖的主張，用 Read 看圖檔並依提示詞寫 figure_checks。
-<無附圖> 這張卡沒有附圖，figure_checks 全給空陣列。
-除提示詞檔、AUDITOR_COPY 與其列出的圖檔外，不准讀其他檔案。
-```
-
-驗證：`verify_audit.py <card.md> <json> --copy <aud.md> [--only c6,c7]`。
-
-## 2. 補審（可多張卡併成一個 subagent）
-
-副本用 `make_auditor_copy.py ... --only <ids>` 產生（檔名 `aud-r2.md` 之類）。同一輪有幾份就列幾份，**一個** subagent 依序審：
+## 1. Round 1 Track A：統合對證與全文審查（1 個 subagent，與 §2 並行）
 
 ```
-請照提示詞檔 …/auditor-prompt.md 的「---」線以下的內容執行對證者任務（先讀這個提示詞檔）。這次要依序審 N 份副本，各寫各的 JSON，不要把一份的原文拿去支持另一份。每份都只審 ONLY_CLAIMS 列出的主張（其他主張已通過，不必審也不必列進 JSON，但主張互核仍要對照）。受審主張沒有附圖的，figure_checks 給空陣列。
-
-1. AUDITOR_COPY = S/<card-a>/aud-r2.md；OUT_PATH = S/<card-a>/round2-auditor.json；ONLY_CLAIMS = c6, c7
-2. AUDITOR_COPY = S/<card-b>/aud-r2.md；OUT_PATH = S/<card-b>/round2-auditor.json；ONLY_CLAIMS = c10
-除提示詞檔與這些 AUDITOR_COPY 外，不准讀其他檔案。
-```
-
-驗證逐份跑，`--only` 與派發的清單相同。
-
-## 3. 讀者
-
-先 `make_reader_copy.py <card.md> S/<card>/reader.md`，再出題（規則見 `review-loop.md` 關卡 2）。
-
-```
-請照提示詞檔 …/reader-prompt.md 的「---」線以下的內容執行獨立讀者任務（先讀這個提示詞檔）。變數：
-- READER_COPY = S/<card>/reader.md
-- BACKGROUND_TERMS_PATH = <repo>/config/background-terms.md
-- OUT_PATH = S/<card>/round1-reader.json
-- CARD_SPECIFIC_QUESTIONS（第 1～3 題，答案都在卡上）：
-  1. …
-  2. …
-  3. …
-- TRAP_QUESTIONS（第 4、5 題，卡上沒有答案）：
-  4. …
-  5. …
-驗證時陷阱題是第 4、5 題。
-```
-
-驗證：`verify_reader.py S/<card>/reader.md <json> --trap 4 5`。
-
-## 4. 全文審查（每篇文章一次，整篇 blog 加這篇的所有卡）
-
-```
-請照提示詞檔 …/final-audit-prompt.md 的「---」線以下的內容執行全文審查者任務（先讀這個提示詞檔）。變數：
+請先讀取提示詞檔 <repo>/.agents/skills/distill-article/references/final-audit-prompt.md，依「---」線以下內容執行統合對證與全文審查任務。變數：
 - BLOG_PATH = <repo>/blog/content/posts/<section>/<slug>/index.zh-tw.md
 - CARD_PATHS =
   <repo>/wiki/concepts/<card-1>.md
   <repo>/wiki/concepts/<card-2>.md
 - OUT_PATH = S/final/round1-final.json
-article 欄位填 <slug>。不必看圖。除提示詞檔、BLOG_PATH 與 CARD_PATHS 外，不准讀其他檔案。
+- article 欄位填 <slug>
+- <有附圖> 凡主張含 figures，請用 Read 看 <repo>/wiki/<file> 並填寫 figure_checks（必填 location 與 read）。
+- <無附圖> 本篇所有卡皆無附圖，figure_checks 給空陣列。
+除提示詞檔、BLOG_PATH、CARD_PATHS 與上述附圖外，不准讀其他檔案。
 ```
 
-驗證：`verify_final_audit.py S/final/round1-final.json <card.md>...`。第 2 輪的 OUT_PATH 改 `round2-final.json`。
+驗證：
+```
+uv run python .agents/skills/distill-article/scripts/verify_final_audit.py S/final/round1-final.json <repo>/wiki/concepts/<card-1>.md <repo>/wiki/concepts/<card-2>.md --check-figures
+```
+
+## 2. Round 1 Track B：批次獨立讀者與可用性審查（1 個 subagent，與 §1 並行）
+
+先為每張卡跑 `make_reader_copy.py <card.md> S/<card>/reader.md`。
+
+```
+請先讀取提示詞檔 <repo>/.agents/skills/distill-article/references/reader-prompt.md，依「---」線以下內容執行批次獨立讀者任務。每張卡必須各自獨立評估（假裝沒讀過其他張），各自寫出對應的 JSON。變數：
+- BACKGROUND_TERMS_PATH = <repo>/config/background-terms.md
+- READER_COPIES_AND_OUTS：
+  1. READER_COPY = S/<card-1>/reader.md → OUT_PATH = S/<card-1>/round1-reader.json
+  2. READER_COPY = S/<card-2>/reader.md → OUT_PATH = S/<card-2>/round1-reader.json
+除提示詞檔、BACKGROUND_TERMS_PATH 與上述 READER_COPY 外，不准讀其他檔案。
+```
+
+逐卡驗證：
+```
+uv run python .agents/skills/distill-article/scripts/verify_reader.py S/<card-1>/reader.md S/<card-1>/round1-reader.json
+```
+
+## 3. Round 2 增量補審（多張卡合併成 1 個 subagent）
+
+先用 `claim_fingerprints.py diff` 找出改動主張，再用 `make_auditor_copy.py <card.md> S/<card>/aud-r2.md --only <ids>` 產生各卡補審副本（**派發前務必確認哪些受審主張有附圖，不要憑印象寫**）。
+
+```
+請先讀取提示詞檔 <repo>/.agents/skills/distill-article/references/auditor-prompt.md，依「---」線以下內容執行增量對證任務。請依序審完以下 N 份副本，各寫各的 JSON，不要把一份的原文拿去支持另一份。每份只審 ONLY_CLAIMS 列出的主張（其餘已通過，只供互核）。凡受審主張副本內有列「參考圖」者，務必用 Read 看圖並寫 figure_checks；無附圖者 figure_checks 給空陣列。
+
+1. AUDITOR_COPY = S/<card-a>/aud-r2.md；OUT_PATH = S/<card-a>/round2-auditor.json；ONLY_CLAIMS = c3, c7
+2. AUDITOR_COPY = S/<card-b>/aud-r2.md；OUT_PATH = S/<card-b>/round2-auditor.json；ONLY_CLAIMS = c1
+除提示詞檔、上述 AUDITOR_COPY 與副本中列出的參考圖檔外，不准讀其他檔案。
+```
+
+逐份驗證：
+```
+uv run python .agents/skills/distill-article/scripts/verify_audit.py <repo>/wiki/concepts/<card-a>.md S/<card-a>/round2-auditor.json --copy S/<card-a>/aud-r2.md --only c3,c7
+```

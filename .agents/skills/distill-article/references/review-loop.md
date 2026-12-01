@@ -1,77 +1,79 @@
-# 審查迴圈
+# 雙軌獨立審查迴圈（高準度 × 低耗損）
 
-卡寫完、`validate_card.py` PASS（合併後含 `--claim-count`）之後，依序過三關。**審查開始後不再併卡**。**一關一關來，不同時改**：卡同時被兩種審查者要求修改很難收斂。
+卡寫完並通過 `validate_card.py <cards...> --claim-count`（0 ERROR）之後，進入**雙軌獨立審查**。**審查開始後不再併卡。**
 
 ```
-對證者迴圈（最多 5 輪）→ 讀者迴圈（最多 5 輪）→ 全文審查（每篇文章一次）
-   只看引文                   只看卡本身              讀整篇 blog，審這篇的所有卡
+[Round 1：並行派發 2 個全新 subagent]
+  ├── Track A：統合對證與全文審查者（1 個 subagent 讀整篇 blog + 全部卡 + 附圖）
+  └── Track B：批次獨立讀者與可用性審查者（1 個 subagent 依序冷讀全部 reader.md）
+            │
+            ├── 皆 0 blocker ──> 直接進入放行（總計 2 個 subagent！）
+            │
+            └── 有 blocker ──> 撰寫者一次集中修完 + validate_card.py
+                                 └──> [Round 2：增量補審，最多 1 輪]
+                                        ├── 對改動主張派 1 個增量對證 subagent（--only）
+                                        └── 僅在改動主軸／脈絡／名詞時，重跑該卡讀者
 ```
 
-對證者輸入量小，先把卡穩定下來；卡穩定後才給讀者，讀者結果才不會被改卡作廢；整篇 blog 只在最後讀一次。派發方式見 `dispatch-templates.md`。
+## 為什麼是雙軌統合，而非舊版三關 × N 張卡？
 
-## 共通機制
+- 每個 subagent 約有 40k token 固定啟動成本；舊版「每張卡派對證者＋每張卡派讀者＋全文審查＋多次單條補審」動輒消耗 13～22 個 subagent、80～136 萬 token，且看不到全文的單卡對證者常與全文審查互相矛盾。
+- 新架構讓 **Track A 一次讀完整篇 blog 與全部卡（含看圖與 Python 驗算）**，同時消滅「單卡瞎子摸象」與「重複派發成本」；**Track B 用 1 個 subagent 批次冷讀全部讀者版卡**，確保每張卡獨立自足且對下游（post / video）好用。
+- 實務目標：每篇文章 **2～3 個 subagent、約 18～35 萬 token** 即可完成高品質收斂。
+
+## 審查獨立性與防弊機制
 
 | 機制 | 做法 |
 |---|---|
-| 每輪全新審查者 | 每輪都用全新 subagent，看不到撰寫者推理、其他卡、上一輪結果 |
-| 引用由程式驗證 | 審查者引用的原文必須逐字出現在 blog（對證者還要出自給它的卡副本）；捏造的引用視為審查者的錯，改列備註、不擋卡 |
-| 只指出問題 | 退回清單每條含：卡上哪一句、違反哪種錯誤、原文對應。審查者不得替撰寫者寫句子 |
-| 撰寫者不能反駁 | 認為審查錯了也照審查者的意見改；改不了就刪掉那條或標 pending，取保守的一邊，記進完成報告（`SKILL.md`「誰做決定」） |
-| 補卡 | 審查者發現卡漏掉東西時，由撰寫者自己補（只能來自 blog）；補進去或改動的主張要再過對證者 |
-| 改動即失效 | 任何一關要求改卡 → `claim_fingerprints.py diff` 找出改過的主張 → 回到對證者補審 → 需要時重跑讀者（見關卡 2 第 5 點） |
-| pending 主張不擋 | `pending_author_confirmation` 的主張必然含 blog 矛盾，它的問題只記錄，不計入通過條件 |
-| 輪數上限 | 用完仍有 blocker：停止，升級給人，附未解決的問題，**不自動放行** |
+| 全新獨立 subagent | 每輪都派全新 subagent，不附撰寫者推理、不附上一輪審查結果 |
+| 程式驗證審查輸出 | Track A 必跑 `verify_final_audit.py --check-figures`；Track B 必跑 `verify_reader.py`；增量補審必跑 `verify_audit.py`。捏造引用會被腳本直接標記無效 |
+| 指紋防漏審 | 送審前用 `make_auditor_copy.py` 產生指紋快照，通過的卡用 `claim_fingerprints.py save --snapshot` 存檔；改卡後用 `claim_fingerprints.py diff` 精準找出改動主張 |
+| 只指出問題、不代寫 | 審查者只附逐字引文指出問題，不替撰寫者改寫主張 |
+| `pending` 主張不擋 | `status: pending_author_confirmation` 的主張已知有 blog 矛盾，其問題只記錄、不擋通過 |
+| 硬上限不降標 | Round 2 增量補審後仍有未解 blocker → **停止並升級給人**，絕不自動放行 |
 
-## 分級退回（blocker 與 minor）
+## 嚴重度分級：Blocker vs. Minor（戒掉字眼潔癖）
 
-| 等級 | 內容 | 結果 |
+| 等級 | 涵蓋項目 | 處置 |
 |---|---|---|
-| **blocker** | 判定「不支持」「找不到」；固定錯誤：數字對不上、範圍被放大、因果說得比原文強、夾帶 blog 沒有的判斷、限定條件掉了、舉例變成唯一；卡標「官方宣稱」卻其實不是（錨點類型標錯） | 整張卡退回 |
-| **minor** | 主張與來源措辭不同、來源引用沒涵蓋但 blog 有支持、限定詞沒定義、相鄰錨點邊界爭議、主張互核矛盾（常是 blog 自己的）、審查者自己的引用錯誤、部分支持而無上列錯誤 | 只記錄在備註；撰寫者可順手修，不必修 |
+| **Blocker（必修）** | **事實不符**（主張與原文矛盾或無依據）、**數字對不上**（Python 驗算不符或比較對象錯）、**斷章取義**（同段或別段上下文改變原意）、**實質限定條件掉了**（漏掉會實質誤導下游用法或結論的範圍／版本／例外／反駁）、**官方宣稱標錯**（錨點標 `官方宣稱` 但其實不是）、**附圖問題**（矛盾／不相關／看不清／漏核／未填位置與讀值）、**讀者擋住理解**（主軸三題無法從卡引用、或未定義名詞 `blocks_core: true`） | 必須修正並經增量補審 |
+| **裁決（撰寫者處理）** | **跨卡矛盾**、**blog 內部矛盾**（`verify_final_audit.py` exit 2） | 照 `card-writing.md` §9 分類處理（真矛盾標 pending／刪錯數字；措辭張力用精簡限定條件或保守寫法 resolve），寫進完成報告 |
+| **Minor（只記錄，不擋卡）** | 無害的流暢改寫（語意與範圍未變）、限定條件用自然語句概括引文（未加新事實）、非 `官方宣稱` 的相鄰錨點邊界爭議、卡漏掉次要背景、下游可用性風格建議（`usability_notes`）、審查者引用錯誤 | 可順手修（切勿為了單一 minor 單獨派 45k 補審 subagent！） |
 
-「預設不通過、引用必須逐字」的舉證責任不變，分級只決定什麼會擋下整張卡。
+**遇到審查者誤判怎麼辦？**
+- 凡屬**真實的事實模糊或風險**：一律採保守寫法修正、刪除或標 pending，不與審查者硬辯。
+- 若審查者**捏造引文、明顯漏讀同段原文、或把無害改寫硬報成 blocker**：撰寫者以 blog 原文為準維持原句（避免為了迎合誤判而把卡寫成防禦性法條），並在完成報告清楚註記「未採納某審查意見與原文依據」供人覆核。
 
-## 關卡 1：對證者迴圈（`auditor_max_rounds`）
+## Track A：統合對證與全文審查（Round 1）
 
-1. `make_auditor_copy.py <card.md> <scratch>/<card>/aud.md`：主張後標 `[n]`，卡尾是參考文獻（blog 逐字原文）與引文所在的段落；附圖的主張列出圖檔路徑與圖說，對證者用 Read 看圖。（`stage1.auditor_context: quote` 只給引文，最省但看不到前後句。）
-2. 派全新 subagent，用 `auditor-prompt.md`。
-3. `verify_audit.py <card.md> <out.json> --copy <aud.md> [--only ids]`。附圖的主張，每張圖都要有 `figure_checks` 判「一致」並寫出位置與讀到的內容；矛盾、不相關、看不清、漏核、沒寫位置都是 blocker（pending 主張不擋）。圖不是證據：支持判定只看引文。
-4. 每輪審完都存指紋，**一律帶 `--snapshot`**：`claim_fingerprints.py save <accepted.json> <card.md> --snapshot <aud.md>.fp.json [--blockers <被擋的 id>]`。快照是 `make_auditor_copy.py` 送審當下寫的，所以先改卡再 save 也只會存送審過的版本；不帶快照時存的是卡的現況，審完後改過的主張（例如只改錨點）會被誤存成通過、diff 就漏掉（subagent-fold 實跑遇過）。全文審查或讀者要求改卡時，accepted.json 已有改前的指紋，直接 diff 即可。有 blocker → 撰寫者修 → `validate_card.py` → 下一輪只審 `claim_fingerprints.py diff` 列出的主張（`make_auditor_copy.py --only`、提示詞的 `ONLY_CLAIMS`、`verify_audit.py --only` 用同一份清單）。
-5. 沒有 blocker → 過關。
-6. **補審合併派發**：同一輪要補審的多張卡併成**一個** subagent（範本見 `dispatch-templates.md` §2）。
+1. 先為每張卡存下送審基準快照（供 Round 2 算 diff）：
+   `make_auditor_copy.py <card.md> S/<card>/r1-snap.md`（只需產出 `<out>.fp.json` 快照）。
+2. 派發 **1 個**全新 subagent，依 `final-audit-prompt.md` 讀完整篇 `BLOG_PATH`、這篇所有 `CARD_PATHS` 與所有附圖（用 Read 看圖），寫出 `S/final/round1-final.json`。
+3. 執行程式驗證：
+   `uv run python .agents/skills/distill-article/scripts/verify_final_audit.py S/final/round1-final.json <card1.md> <card2.md> ... --check-figures`
+   - exit 0：通過（0 blocker、0 裁決）。
+   - exit 2：0 blocker，有跨卡／blog 內部矛盾待撰寫者裁決。
+   - exit 1：有 blocker，進入集中修正與 Round 2。
+4. 記錄每張卡通過的主張指紋：`claim_fingerprints.py save S/<card>/accepted.json <card.md> --snapshot S/<card>/r1-snap.md.fp.json [--blockers <被擋 claim_id>]`。
 
-對證者**看不到整篇 blog**，所以「blog 其他段落的矛盾」「卡漏掉的重點」「跨卡矛盾」它抓不到，這些由關卡 3 負責。
+## Track B：批次獨立讀者與可用性審查（Round 1，與 Track A 並行）
 
-## 關卡 2：讀者迴圈（`reader_max_rounds`）
+1. 為每張卡產生讀者版（移除引文、來源、附圖，保留 `## 名詞補充`）：
+   `make_reader_copy.py <card.md> S/<card>/reader.md`
+2. 派發 **1 個**全新 subagent，依 `reader-prompt.md` **依序、互相獨立地**審完這篇所有 `reader.md`，各自寫出 `S/<card>/round1-reader.json`（不需手動出 25 題陷阱題）。
+3. 對每張卡跑程式驗證：
+   `uv run python .agents/skills/distill-article/scripts/verify_reader.py S/<card>/reader.md S/<card>/round1-reader.json`
+4. 檢視各卡的 `usability_notes`（下游貼文／影音可用性建議）：若本來就要進 Round 2 修 blocker，可順手把好的建議（例如過長 title、排序不順）一併修掉。
 
-讀者的設定：**懂一般 AI 工程詞彙、但沒讀過這篇 blog 的工程師。**
+## Round 2：集中修正與增量補審（僅在有 blocker 時執行，最多 1 輪）
 
-1. `make_reader_copy.py <card.md> <scratch>/<card>/reader.md`：移除引用、參考文獻與附圖（讀者只看文字，才測得出主張有沒有自足）；「名詞補充」小節原樣附在末尾。
-2. 撰寫者為每張卡出題：3 題確定在卡上有答案的專屬題（例如數字的比較對象、限定條件、方法是誰提出的），加 1～2 題**陷阱題**（卡上確定沒有答案；從 blog 取一個卡沒收的事實），陷阱題放最後。**專屬題用卡上主張自己的措辭**，不要用卡上沒有的計數或標題字眼（卡上只列出幾個限制、沒寫「三個」，就別問「三個限制」），否則讀者答對也會被判漏看。
-3. 派全新 subagent，用 `reader-prompt.md`。
-4. `verify_reader.py <reader.md> <reader.json> --trap <題號...>`：
-   - 主軸三題（論點、機制、證據）每題都要有「卡上真的存在」的引用；引用不出來就算需要外部知識，退回。
-   - 專屬題：有答案卻答「卡上沒寫」→ 漏看，退回；硬答沒有有效引用 → 退回。
-   - 陷阱題：硬答 → 退回；答「卡上沒寫」→ 通過。
-   - 名詞：標「擋住主軸理解」才退回；其餘只是建議。
-5. **只動限定條件（`qualifiers`）或附圖（`figures`）、沒新增名詞或脈絡的改動，不必重跑讀者**；新增或改寫脈絡主張、定義、主張文字才重跑。
-6. 退回 → 撰寫者修卡（常是補脈絡主張或定義自創詞）→ `validate_card.py` → 改動的主張補審對證者（上限 `reader_edit_reaudit_max_rounds`，超過就停下來問人）→ 再跑讀者（算讀者輪數）。
-
-題目由撰寫者出，是因為程式不知道哪題在這張卡上真的沒有答案；代價是獨立性稍弱。
-
-## 關卡 3：全文審查（`final_audit_max_rounds`）
-
-一篇文章一個審查者，在這篇所有卡的關卡 1、2 都通過之後，讀整篇 blog、同時審所有卡。
-
-1. 派全新 subagent，用 `final-audit-prompt.md`。
-2. `verify_final_audit.py <final.json> <card.md>...`：
-   - blocker：斷章取義；限定條件掉了；錨點歸屬錯（卡標官方宣稱時）。
-   - 撰寫者裁決（exit 2，照 `SKILL.md`「誰做決定」處理）：跨卡矛盾、blog 內部矛盾。blog 內部矛盾照 `card-writing.md` §10 分類處理（真矛盾標 pending；措辭瑕疵用限定條件 resolve）；跨卡矛盾改成兩張卡一致的保守寫法，或用限定條件交代。都列進報告供人推翻。
-   - 只記錄：卡漏掉重點、其他錨點邊界、pending 主張的問題。
-3. 有 blocker → 撰寫者修 → 把這個限定條件補進 `limits.md`，並檢查同一列的其他主張也帶了 → 改動的主張補審對證者 → 再跑讀者（改動涉及主張內容時）→ 再跑一次全文審查（第 2 輪）。
-3a. **只為小備註而改的主張，延後補審**：全文審查之後的補審若只有 minor 備註、沒有 blocker，撰寫者順手修的主張不要立刻單獨補審，等下一輪全文審查的修正一起送（併成一個 subagent，`dispatch-templates.md` §2）。不會再跑下一輪全文審查時，才單獨補審。單獨補審 1 條主張的固定成本約 4.5 萬 token（context-language-models 實測）。
-4. **第 2 輪之後**：仍有 blocker 時，修完並補審對證者後，由撰寫者判斷是否跑第 3 輪，**並在完成報告寫明理由**。可以不跑的條件：剩下的 blocker 全是「限定條件掉了」、跨卡矛盾為 0 筆、修改只補限定條件或標 pending、且改動的主張已逐條重審。人要求時照跑。跨卡矛盾的根源若是 blog 自己的措辭（卡都照原文寫），撰寫者決定處理方式（維持並在報告註記，或加限定條件）；決定之後，該筆不再阻擋「不跑第 3 輪」的判斷。
-
-## 成本參考
-
-實測見 `docs/stage1-token-usage.md`。近幾次（附圖、論文導讀型）的比例：對證者約五成、讀者兩到三成、全文審查兩到三成（每輪約 10 萬，隨 blog 長度增加）。最大的可省成本是全文審查第 2 輪與它帶來的補審（約 15～20 萬），靠 `card-writing.md` §11 的限定條件對照檔讓第 1 輪就沒有 blocker。
+1. 把 Track A 的所有 blocker、裁決項目，與 Track B 的所有退回項目**一次改完**。
+2. 跑 `validate_card.py <cards...> --claim-count` 確認 0 ERROR。
+3. 用 `claim_fingerprints.py diff S/<card>/accepted.json <card.md>` 列出每張卡真正改過或新增的主張 id。
+4. **合併派發 1 個增量補審 subagent**（見 `dispatch-templates.md` §3）：
+   - 只針對改動過的主張產生 `make_auditor_copy.py <card.md> S/<card>/aud-r2.md --only <ids>`，全部交給**同一個** subagent 依 `auditor-prompt.md` 審查。
+   - 逐份跑 `verify_audit.py <card.md> S/<card>/round2-auditor.json --copy S/<card>/aud-r2.md --only <ids>`。
+5. **何時重跑讀者**：
+   - 只改 `qualifiers`、`figures`、`anchor_type` 或 `status` → **不重跑讀者**。
+   - 只有在改動了 `thesis`／`context`／新增或刪改主要名詞定義時，才對**那幾張卡**併成 1 個 subagent 重跑 `reader-prompt.md`。
+6. Round 2 全部通過 → 進入 `release.md` 放行。若 Round 2 仍有未解 blocker → **停止並升級給人**，不跑第 3 輪空轉。

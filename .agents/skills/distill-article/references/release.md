@@ -1,45 +1,47 @@
-# 去重、關係、放行
+# 去重、關係、放行與報告
 
 ## 1. 去重與關係
 
-寫卡後、放行前，比對 `wiki/index.md`，對每張新卡提議關係：
+審查全數通過後、放行前，比對 `wiki/index.md`，為每張新卡決定關係：
 
 | 關係 | 做法 |
 |---|---|
-| 重複 | 不新建卡，把新來源追加到既有卡的 `sources` |
-| 實例 | 新建卡並設 `parent`（由下往上長：同類累積兩三個實例後才建上層觀念） |
-| 相關 | 設 `related`（無方向、雙向各寫一邊） |
-| 全新 | 新建卡，不設關係 |
+| **重複** | 不新建卡，改為把新來源追加到既有卡的 `sources`（因會改動其他文章的既有卡，屬於高風險，停下來問人） |
+| **實例** | 新建卡並設 `parent`（由下往上長：同類累積兩三個實例後才建上層觀念） |
+| **相關** | 設 `related`（無方向、雙向各寫一邊） |
+| **全新** | 新建卡，不設關係 |
 
-由撰寫者判斷後直接寫入，列進完成報告供人推翻；判斷為「重複」或要改動其他文章的既有卡時，屬於嚴重問題，停下來問人（`SKILL.md`「誰做決定」）。判斷錯誤會汙染整個 wiki，拿不準時取「相關」或「全新」。同一篇文章提煉出的卡之間：互設 `related`、不設 `parent`；有概覽或核心卡時，以它為中心與其餘各卡互設，其餘卡之間視關聯加設。
-
-`related` 用 `add_related.py` 寫，不手改：`add_related.py --mesh <id>...`（同篇兩兩互設）、`add_related.py <hub> <id>...`（hub 與各卡互設）。
+- 拿不準是否重複時，取「相關」或「全新」，不要汙染既有卡。
+- 同篇文章提煉出的卡之間：互設 `related`、不設 `parent`；若有核心／概覽卡，以它為 hub 與其餘各卡互設，其餘視關聯加設。
+- 一律用腳本寫 `related`，不手改：
+  - `uv run python .agents/skills/distill-article/scripts/add_related.py --mesh <id1> <id2> ...`
+  - `uv run python .agents/skills/distill-article/scripts/add_related.py <hub> <id1> <id2> ...`
 
 ## 2. 放行與寫入
 
-- 三關審查都通過、且沒有 `SKILL.md`「誰做決定」裡的嚴重問題，就**直接寫入 wiki，不等人放行**。撰寫者自己做的決定（提案、關係、blog 矛盾、pending、爭議）都列進完成報告供人推翻。
-- 有嚴重問題：先整理成一份簡短清單問人，人回覆後再寫入（重建 index、更新 `docs/status.md`）。
-- 寫入前最後跑一次 `validate_card.py`（全部卡，不指定檔案：連同 `wiki/figures/` 的孤兒圖一起查）與 `build_index.py`。
-- `config/background-terms.md` 由人維護，撰寫者不改；覺得某個詞該加，寫在完成報告當建議。MTok、rubric 這類在卡上只是引文單位或名稱標籤的，不建議加。
+1. 確認沒有 `SKILL.md`「誰做決定」中的高風險問題（若有，停下來列清單問人，確認後再寫入）。
+2. 全庫驗證（不帶參數，會連同孤兒圖與跨卡錨點一致性一起查）：
+   `uv run python .agents/skills/distill-article/scripts/validate_card.py`
+3. 重建索引：
+   `uv run python .agents/skills/distill-article/scripts/build_index.py`
+4. 更新 `docs/status.md`（新增一筆實跑紀錄）與 `docs/stage1-token-usage.md`（記下各 Track 的 subagent 個數與 token 用量）。
+5. `config/background-terms.md` 由人維護，撰寫者不改；若建議新增某詞，寫進完成報告即可。
+6. 除非當次指示明確授權，否則**不要自行 `git commit` 或 `git push`**。
 
-下游要等人 commit 並 push 後才看得到新卡。
+## 3. 完成報告（簡潔、給人審閱與推翻用）
 
-## 3. 完成報告（給人看）
+人只需要看**新卡本身**與這份簡短報告：
 
-人只看**卡本身**加一份簡短報告，不需要看審查過程：
+- **提案定案**：新增哪些卡（`id`、一句話論點、主張數）、哪些候選被合併或淘汰及理由。
+- **關聯與去重**：同篇與跨篇設了哪些 `related`。
+- **雙軌審查摘要**：Round 1 Track A / Track B 結果、是否進 Round 2 增量補審、修了哪些 blocker、有無未採納的誤判審查意見（附原文依據）。
+- **pending 與 blog 矛盾**：所有 `pending_author_confirmation` 主張與 blog 內部矛盾清單（含用 qualifier resolve 的措辭張力），供人決定要不要修 blog 或推翻。
+- **附圖與名詞補充**：每張附圖掛在哪條主張及價值；若建議把某詞加進 `config/background-terms.md` 也列在此處。
+- **審查成本**：Track A、Track B、Round 2 增量補審各自的 subagent 個數與 token 數（同步記進 `docs/stage1-token-usage.md`）。
 
-- 提案定案的結果（哪些觀念寫了、哪些合併或淘汰、理由），人可以事後要求刪併；
-- 新增了哪些卡（id、一句話論點、主張數）、關聯到哪些既有卡；
-- 三關審查的結果摘要（對證者與讀者各幾輪、blocker 有哪些已修、全文審查結果）；
-- pending 與 author_confirmed 清單（含 blog 矛盾的具體內容，供人決定要不要修 blog）；
-- 通用知識詞、去重關係、審查爭議的處理結果（撰寫者怎麼決定、為什麼）；
-- 附圖清單（哪條主張附了哪張圖、為什麼有幫助），供人刪減；
-- 審查的 token 用量（subagent 回報的 usage 加總，按對證者、讀者、全文審查分開）——成本是主要痛點，每次都量，累積到 `docs/stage1-token-usage.md`。表格欄位：類別、subagent 個數、token、占比；另列「沒採用結果的 subagent」與哪些地方花得不合理；全文審查抓到的「限定條件掉了」，記下它屬於 `limits.md` 的哪一類、為什麼漏掉（用來改進對照檔的類型清單）。
+## 4. blog 更新後的重審流程
 
-## 4. blog 改了之後
-
-blog 更新（`git submodule update --remote` 後文章有變）時：
-1. 對受影響的卡跑 `validate_card.py`，引文不再逐字出現的主張會被擋下。
-2. blog 換了附圖的原圖：`validate_card.py` 會報「blog 的原圖已改變」。重跑 `copy_figure.py <article> <src>` 取得新圖與新 sha256，自己看過新圖，更新主張的 `figures`；指紋含 sha256，`claim_fingerprints.py diff` 會列出這些主張，交對證者重審。blog 刪掉或改名了那張圖，就移除主張的 `figures` 和 `wiki/figures/` 裡的檔案（孤兒圖會被擋下）。
-3. 引文仍在、但上下文可能變了的主張，用 `make_auditor_copy.py` 重新產生副本，派對證者重審，必要時再跑全文審查。
-4. 改動後的卡照常過讀者與全文審查（只在主張內容變動時）。
+當 `git submodule update --remote` 更新了已有觀念卡的文章時：
+1. 對受影響的卡跑 `validate_card.py`：引文不再逐字出現、或原圖 `sha256` 改變的主張會被直接擋下。
+2. 原圖變更 → 重跑 `copy_figure.py <article> <src>` 取得新圖與新 `sha256`，看圖確認無誤後更新 `figures`；原圖被刪除或改名 → 移除 `figures` 與孤兒圖檔。
+3. 用 `claim_fingerprints.py diff` 找出受影響主張，產出 `make_auditor_copy.py --only` 交由 1 個增量對證 subagent 重審；若 blog 實質改寫了結論或限制，改跑 1 次 Track A 統合全文審查。

@@ -664,5 +664,33 @@ with tempfile.TemporaryDirectory() as _tmp:
     ge_norm = W.normalize(ge_rd.read_text(encoding="utf-8"))
     check("reader copy：不折行，含 >= 的長主張逐字引用可匹配", W.quote_in_text(ge_text, ge_norm), ge_rd.read_text(encoding="utf-8")[:300])
 
+    # verify_final_audit：事實不符／數字對不上 與 --check-figures
+    rc_fact, out_fact = run_final({**base, "findings": [{"card_id": GOOD.front["id"], "claim_ids": ["c1"], "type": "事實不符", "blog_quote": REAL_Q, "note": "x"}]})
+    check("final audit：事實不符（引文真實）→ 擋下", rc_fact == 1 and "BLOCKER" in out_fact, out_fact[:200])
+    rc_num, out_num = run_final({**base, "findings": [{"card_id": GOOD.front["id"], "claim_ids": ["c1"], "type": "數字對不上", "blog_quote": REAL_Q, "note": "x"}]})
+    check("final audit：數字對不上（引文真實）→ 擋下", rc_num == 1 and "BLOCKER" in out_num, out_num[:200])
+
+    fig_card_obj = copy.deepcopy(GOOD)
+    fig_card_obj.claims[0]["figures"] = [{"file": "figures/jev-overview/demo.png", "article": "jev-overview", "src": "demo.png", "caption": "cap", "sha256": "0" * 64}]
+    fig_card_path = Path(_tmp) / f"{fig_card_obj.front['id']}.md"
+    write_card_file(fig_card_obj, fig_card_path)
+
+    def run_final_fig(data: dict) -> tuple[int, str]:
+        fp = Path(_tmp) / "ff.json"
+        fp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = VF.main(str(fp), [str(fig_card_path)], check_figures=True)
+        return rc, buf.getvalue()
+
+    rc_f1, out_f1 = run_final_fig({**base, "figure_checks": []})
+    check("final audit --check-figures：漏核附圖 → 擋下", rc_f1 == 1 and "沒有核對附圖" in out_f1, out_f1[:200])
+    rc_f2, out_f2 = run_final_fig({**base, "figure_checks": [{"card_id": fig_card_obj.front["id"], "claim_id": "c1", "file": "figures/jev-overview/demo.png", "verdict": "一致", "location": "", "read": ""}]})
+    check("final audit --check-figures：一致但缺 location/read → 擋下", rc_f2 == 1 and "沒有寫出圖上位置" in out_f2, out_f2[:200])
+    rc_f3, out_f3 = run_final_fig({**base, "figure_checks": [{"card_id": fig_card_obj.front["id"], "claim_id": "c1", "file": "figures/jev-overview/demo.png", "verdict": "矛盾", "location": "表1", "read": "99", "note": "不符"}]})
+    check("final audit --check-figures：附圖矛盾 → 擋下", rc_f3 == 1 and "附圖矛盾" in out_f3, out_f3[:200])
+    rc_f4, out_f4 = run_final_fig({**base, "figure_checks": [{"card_id": fig_card_obj.front["id"], "claim_id": "c1", "file": "figures/jev-overview/demo.png", "verdict": "一致", "location": "表1第1列", "read": "25x", "note": "一致"}]})
+    check("final audit --check-figures：核對完整且一致 → 放行（測誤殺）", rc_f4 == 0, out_f4[:200])
+
 print(f"\n{'全部通過' if not fails else f'{len(fails)} 項失敗：' + '; '.join(fails)}")
 sys.exit(1 if fails else 0)
