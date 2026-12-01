@@ -32,6 +32,8 @@ related:
 - cascade-threshold-and-failure-mode
 - verifier-expected-value-vs-argmax
 - jevact-pre-execution-gate
+- jev-decision-layer-overview
+- lightweight-model-tradeoff-error-cost
 status: active
 ---
 

@@ -30,6 +30,7 @@ related:
   - policy-checks-blind-to-user-request
   - judge-readable-vs-derive
   - judgment-skill-hard-rules-tool-code
+  - single-pass-wide-cheap-not-deep
 status: active
 ---
 

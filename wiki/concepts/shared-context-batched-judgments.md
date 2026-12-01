@@ -24,6 +24,7 @@ related:
   - confidence-three-metrics
   - jevmem-small-scorer-controls-memory
   - pairwise-eval-swap-order-twice
+  - single-pass-wide-cheap-not-deep
 status: active
 ---
 

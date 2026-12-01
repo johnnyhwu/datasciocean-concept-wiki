@@ -29,6 +29,7 @@ related:
 - shared-context-batched-judgments
 - jevact-pre-execution-gate
 - jevmem-small-scorer-controls-memory
+- rlcd-proper-scoring-reward
 status: active
 ---
 
