@@ -51,10 +51,18 @@ def main(copy_path: str, reader_path: str, traps: list[int] | None = None) -> in
             rejects.append("名詞擋住主軸理解｜" + line)
         else:
             notes.append("名詞建議｜" + line)
-    qs = data.get("card_only_questions", [])
-    trap_set = set(traps or [len(qs)])
+    qs = data.get("card_only_questions") or []
+    explicit_traps = traps is not None
+    trap_set = set(traps) if explicit_traps else ({len(qs)} if qs else set())
     for i, q in enumerate(qs, 1):
-        ans = q.get("answer", "")
+        if not isinstance(q, dict):
+            msg = f"card_only_questions 第 {i} 項不是物件（{type(q).__name__}：{str(q)[:40]!r}；批次冷讀模式請留空陣列 []，問答模式須含 q/answer/citations）"
+            if explicit_traps:
+                rejects.append("格式錯誤｜" + msg)
+            else:
+                notes.append("格式警告（已略過）｜" + msg)
+            continue
+        ans = str(q.get("answer", ""))
         ok, bad = valid_cites(q.get("citations"))
         # 答案以「卡上沒寫」開頭，或整句沒有任何有效引用卻含「卡上沒有」，才算答沒寫；
         # 有引用的完整作答（只是順帶寫「卡上沒有說明某細節」）不算（會被字串比對誤判）。
@@ -67,6 +75,9 @@ def main(copy_path: str, reader_path: str, traps: list[int] | None = None) -> in
         elif ok == 0:
             rejects.append(f"硬答（沒有有效引用）：{q.get('q','')[:40]}｜答：{ans[:50]}")
         notes.append(f"題目：{q.get('q','')[:50]} → {'卡上沒寫' if said_none else ans[:60]}")
+    for u in data.get("usability_notes") or []:
+        if str(u).strip():
+            notes.append(f"可用性建議｜{str(u)[:100]}")
 
     print(f"== reader {data.get('card_id')}: {'退回' if rejects else '通過'}（退回 {len(rejects)}，備註 {len(notes)}）")
     for r in rejects:

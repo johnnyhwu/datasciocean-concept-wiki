@@ -692,5 +692,30 @@ with tempfile.TemporaryDirectory() as _tmp:
     rc_f4, out_f4 = run_final_fig({**base, "figure_checks": [{"card_id": fig_card_obj.front["id"], "claim_id": "c1", "file": "figures/jev-overview/demo.png", "verdict": "一致", "location": "表1第1列", "read": "25x", "note": "一致"}]})
     check("final audit --check-figures：核對完整且一致 → 放行（測誤殺）", rc_f4 == 0, out_f4[:200])
 
+    # verify_reader：Track B 空陣列、字串陣列容錯（不崩潰）、與 usability_notes
+    vr_rd = Path(_tmp) / "vr-reader.md"
+    MRC.main(str(card_path), str(vr_rd))
+    c1_text = GOOD.claims[0]["text"]
+    vr_core = {
+        "thesis": {"answer": "論點", "citations": [{"claim_id": "c1", "quote": c1_text}]},
+        "mechanism": {"answer": "機制", "citations": [{"claim_id": "c1", "quote": c1_text}]},
+        "evidence": {"answer": "證據", "citations": [{"claim_id": "c1", "quote": c1_text}]},
+    }
+
+    def run_vr(payload: dict, traps: list[int] | None = None) -> tuple[int, str]:
+        rp = Path(_tmp) / "vr.json"
+        rp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = VR.main(str(vr_rd), str(rp), traps)
+        return rc, buf.getvalue()
+
+    rc_vr1, out_vr1 = run_vr({"card_id": GOOD.front["id"], "core": vr_core, "terms": [], "card_only_questions": [], "usability_notes": ["title 很鋒利"]})
+    check("verify_reader：Track B 空 card_only_questions + usability_notes → 通過並印出建議", rc_vr1 == 0 and "可用性建議" in out_vr1, out_vr1[:200])
+    rc_vr2, out_vr2 = run_vr({"card_id": GOOD.front["id"], "core": vr_core, "terms": [], "card_only_questions": ["模型誤填的字串題目"]})
+    check("verify_reader：未帶 --trap 時字串陣列不崩潰 → 列格式警告並通過", rc_vr2 == 0 and "格式警告" in out_vr2, out_vr2[:200])
+    rc_vr3, out_vr3 = run_vr({"card_id": GOOD.front["id"], "core": vr_core, "terms": [], "card_only_questions": ["模型誤填的字串題目"]}, traps=[1])
+    check("verify_reader：有 --trap 時字串陣列不崩潰 → 明確退回格式錯誤", rc_vr3 == 1 and "格式錯誤" in out_vr3, out_vr3[:200])
+
 print(f"\n{'全部通過' if not fails else f'{len(fails)} 項失敗：' + '; '.join(fails)}")
 sys.exit(1 if fails else 0)
