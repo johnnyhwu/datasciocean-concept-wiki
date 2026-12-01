@@ -25,6 +25,7 @@ related:
   - discard-history-relevance-at-the-time
   - baseline-who-built-it
   - ragu-results-peeling-confounds
+  - typed-visual-tools-over-freeform-query
 status: active
 ---
 
