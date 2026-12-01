@@ -28,6 +28,7 @@ related:
   - baseline-who-built-it
   - ragu-results-peeling-confounds
   - decisionrag-speedup-deployment-fairness
+  - videojev-speedup-vs-thinking
 status: active
 ---
 

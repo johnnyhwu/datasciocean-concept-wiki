@@ -36,6 +36,7 @@ related:
   - universalrag-router-design-and-rollout
   - jevmem-small-scorer-controls-memory
   - jev-decision-layer-overview
+  - videojev-candidate-scoring
 status: active
 ---
 

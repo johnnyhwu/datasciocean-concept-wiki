@@ -25,6 +25,7 @@ related:
   - jevmem-small-scorer-controls-memory
   - pairwise-eval-swap-order-twice
   - single-pass-wide-cheap-not-deep
+  - videojev-candidate-scoring
 status: active
 ---
 

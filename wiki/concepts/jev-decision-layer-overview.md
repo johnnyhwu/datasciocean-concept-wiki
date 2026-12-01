@@ -32,6 +32,7 @@ related:
   - jevmem-small-scorer-controls-memory
   - decisionrag-tree-navigation-decision-model
   - jevact-pre-execution-gate
+  - videojev-candidate-scoring
 status: active
 ---
 

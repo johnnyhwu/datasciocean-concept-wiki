@@ -29,6 +29,7 @@ related:
 - cer-critical-token-confidence
 - shared-context-batched-judgments
 - rlcd-proper-scoring-reward
+- softmax-vs-sigmoid-bias-shift
 status: active
 ---
 
