@@ -23,6 +23,7 @@ related:
   - prompt-repetition-free-lunch-latency
   - baseline-who-built-it
   - jev-speedup-claims-confounds
+  - videojev-speedup-vs-thinking
 status: active
 ---
 
