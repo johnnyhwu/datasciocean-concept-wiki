@@ -28,6 +28,7 @@ related:
   - claude-code-permission-blast-radius
   - jevact-pre-execution-gate
   - typed-visual-tools-over-freeform-query
+  - skillzip-typed-contract-coverage-constraint
 status: active
 ---
 
