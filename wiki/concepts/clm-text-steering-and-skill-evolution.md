@@ -24,6 +24,7 @@ related:
   - skillopt-overview
   - skillopt-blind-acceptance-gate
   - propose-validate-reject-evolution-loop
+  - skillzip-zip-on-write-prevent-redundancy
 status: active
 ---
 

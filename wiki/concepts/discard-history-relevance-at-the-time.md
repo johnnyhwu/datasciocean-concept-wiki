@@ -28,6 +28,7 @@ related:
   - subagent-boundary-lossy-handoff
   - context-chunk-keep-offload-compress-delete
   - tree-routing-bounded-by-node-descriptions
+  - relevance-vs-redundancy-compression
 status: active
 ---
 

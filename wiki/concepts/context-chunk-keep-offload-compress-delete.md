@@ -21,6 +21,7 @@ related:
   - intermediate-results-out-of-context
   - skillstate-state-replaces-history
   - discard-history-relevance-at-the-time
+  - relevance-vs-redundancy-compression
 status: active
 ---
 

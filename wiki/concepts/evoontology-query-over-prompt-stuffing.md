@@ -25,6 +25,7 @@ related:
   - skill-pack-vs-ontology-graph
   - single-loop-progressive-disclosure
   - pg-local-subgraph-vs-full-graph
+  - relevance-vs-redundancy-compression
 status: active
 ---
 

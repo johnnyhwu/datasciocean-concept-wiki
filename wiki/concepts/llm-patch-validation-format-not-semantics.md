@@ -26,6 +26,7 @@ related:
   - discard-history-relevance-at-the-time
   - jevact-pre-execution-gate
   - taste-fork-outcome-labels
+  - skillzip-typed-contract-coverage-constraint
 status: active
 ---
 

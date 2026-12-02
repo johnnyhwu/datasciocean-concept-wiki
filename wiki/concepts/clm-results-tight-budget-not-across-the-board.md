@@ -30,6 +30,7 @@ related:
   - ragu-results-peeling-confounds
   - skillstate-results-cost-vs-accuracy
   - pg-results-and-expert-graph-collapse
+  - skillzip-results-compression-vs-fidelity
 status: active
 ---
 

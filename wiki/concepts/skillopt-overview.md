@@ -34,6 +34,8 @@ related:
   - skillopt-blind-acceptance-gate
   - skillopt-epoch-level-control
   - clm-text-steering-and-skill-evolution
+  - skillzip-typed-contract-coverage-constraint
+  - skillzip-zip-on-write-prevent-redundancy
 status: active
 ---
 
