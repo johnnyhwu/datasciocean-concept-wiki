@@ -11,7 +11,7 @@ description: 把 DataSci Ocean 的一篇 blog 文章提煉成觀念卡（Stage 1
 
 1. 確認環境與 blog：`uv run python .agents/skills/distill-article/scripts/<name>.py`；需要時先 `git submodule update --remote`（不要 `cd blog/`）。
 2. 必讀契約與現況：`docs/card-format.md`、`wiki/index.md`、`config/background-terms.md`、`config/params.yaml`。
-3. 確認目標文章：若人只說「挑下一篇」，挑 `blog/content/posts/` 裡尚未建卡的文章中 `date` 最新的一篇，並在完成報告註明。
+3. 確認目標文章：若人只說「挑下一篇」，挑 `blog/content/posts/` 裡尚未建卡的文章中 `date` 最新的一篇，並在完成報告註明。**跳過綜述回流文章**：若 blog 文章 front matter 含有 `synthesis: true`（代表該文是由本 wiki 跨卡反向綜述產出），一律跳過不提煉，避免知識自我回授污染圖譜。
 
 ## 流程總覽（7 步高效閉環）
 
@@ -22,7 +22,7 @@ description: 把 DataSci Ocean 的一篇 blog 文章提煉成觀念卡（Stage 1
  → [4] 程式防火牆驗證（validate_card.py --claim-count 至 0 ERROR）
  → [5] Round 1 雙軌並行獨立審查（共 2 個 subagent：Track A 統合對證與全文審查 + Track B 批次獨立讀者）
  → [6] 集中修正與 Round 2 增量補審（若有 blocker，最多 1 輪增量補審；逾上限升級給人）
- → [7] 去重、雙向設 related、重建 index.md、更新 status.md 與簡報
+ → [7] 去重、雙向設 related、重建 index.md 與 clusters.md、更新 status.md 與簡報
 ```
 
 **卡檔案放哪**：寫卡時直接寫在 `wiki/concepts/<id>.md`（`validate_card.py` 會在這裡驗證 `related` 與孤兒圖）；「寫入 wiki」指審查全過後重建 `wiki/index.md` 並更新 `docs/status.md`。**併卡一律在進入步驟 [5] 審查前完成。**
@@ -33,7 +33,7 @@ description: 把 DataSci Ocean 的一篇 blog 文章提煉成觀念卡（Stage 1
 | 3 | 寫出高訊噪、下游好用的觀念卡：精準 `title`、清晰 `importance` 排序、忠實但不防禦堆砌的 `text` 與 `qualifiers`、挑選高價值附圖（`copy_figure.py`） | `references/card-writing.md` |
 | 4 | 跑 `validate_card.py <cards...> --claim-count` 直到 0 ERROR，逐條確認 HINT（strengthening_words、數字、圖表指稱） | `docs/card-format.md` §8 |
 | 5–6 | **Track A**（1 個 subagent 讀全文＋全部卡＋附圖，跑 `verify_final_audit.py --check-figures`）與 **Track B**（1 個 subagent 批次冷讀全部 `reader.md`，跑 `verify_reader.py`）**並行**；若有 blocker，集中修完後只對改動主張跑 1 輪增量補審（`make_auditor_copy.py --only` + `verify_audit.py`） | `references/review-loop.md`、`references/dispatch-templates.md`、`references/final-audit-prompt.md`、`references/reader-prompt.md`、`references/auditor-prompt.md` |
-| 7 | 去重、設 `related`（`add_related.py`）、全庫 `validate_card.py`、`build_index.py`、更新 `docs/status.md` 與 `docs/stage1-token-usage.md`、輸出完成報告 | `references/release.md` |
+| 7 | 去重、設 `related`（`add_related.py`）、全庫 `validate_card.py`、`build_index.py`、`build_clusters.py`、更新 `docs/status.md` 與 `docs/stage1-token-usage.md`、輸出完成報告 | `references/release.md` |
 
 ## 誰做決定
 
@@ -71,6 +71,7 @@ description: 把 DataSci Ocean 的一篇 blog 文章提煉成觀念卡（Stage 1
 | `verify_audit.py` | 驗證增量補審（`auditor-prompt.md`）JSON |
 | `add_related.py` | 雙向寫入 `related`（`--mesh` 兩兩互設，或 `<hub> <id>...`） |
 | `build_index.py` | 重建 `wiki/index.md`（不手改） |
+| `build_clusters.py` | 掃描 `parent` 與 `related` 圖譜，重建 `wiki/clusters.md`（跨文章聚落與樞紐地圖，不手改） |
 | `wikilib.py` | 共用解析、blog 載入、正規化與逐字比對 |
 
 修改任何腳本或驗證邏輯後，必跑 `uv run python tests/test_stage1_programs.py`（見 `references/regression-tests.md`）。

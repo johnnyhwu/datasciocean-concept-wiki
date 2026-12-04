@@ -717,5 +717,39 @@ with tempfile.TemporaryDirectory() as _tmp:
     rc_vr3, out_vr3 = run_vr({"card_id": GOOD.front["id"], "core": vr_core, "terms": [], "card_only_questions": ["模型誤填的字串題目"]}, traps=[1])
     check("verify_reader：有 --trap 時字串陣列不崩潰 → 明確退回格式錯誤", rc_vr3 == 1 and "格式錯誤" in out_vr3, out_vr3[:200])
 
+# ---------------------------------------------------------------- 14. build_clusters.py 圖譜聚類
+import build_clusters as BC  # noqa: E402
+
+
+def _mock_card(cid: str, article: str, related: list[str] | None = None, parent: str | None = None, status: str = "active") -> W.Card:
+    return W.Card(
+        path=Path(f"{cid}.md"),
+        front={
+            "id": cid,
+            "title": f"{cid} title",
+            "sources": [{"article": article}],
+            "related": related or [],
+            "parent": parent,
+            "status": status,
+        },
+        claims=[{"id": "c1", "role": "thesis", "text": f"{cid} thesis"}],
+    )
+
+
+_mock_cards = [
+    _mock_card("hub", "art-a", related=["n1", "n2", "retired-x"]),
+    _mock_card("n1", "art-b", related=["hub"]),
+    _mock_card("n2", "art-c", related=["hub"]),
+    _mock_card("solo1", "art-d", related=["solo2"]),
+    _mock_card("solo2", "art-d", related=["solo1"]),
+    _mock_card("retired-x", "art-z", related=["hub"], status="retired"),
+]
+_g = BC.analyze_graph(_mock_cards)
+check("build_clusters：排除 retired 卡（5 張有效）", _g["active_count"] == 5, str(_g["active_count"]))
+check("build_clusters：正確分離跨文章聚落與單篇聚落", len(_g["cross_components"]) == 1 and len(_g["single_components"]) == 1)
+check("build_clusters：樞紐正確計算連到外部文章數（hub = 2）", _g["hubs"][0]["id"] == "hub" and _g["hubs"][0]["cross_article_count"] == 2)
+_md = BC.render_markdown(_g)
+check("build_clusters：輸出包含樞紐表與單篇聚落", "`hub`" in _md and "`solo1`" in _md and "retired-x" not in _md)
+
 print(f"\n{'全部通過' if not fails else f'{len(fails)} 項失敗：' + '; '.join(fails)}")
 sys.exit(1 if fails else 0)

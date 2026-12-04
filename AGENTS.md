@@ -9,7 +9,8 @@ blog 文章（blog/ submodule）──[Stage 1：提煉觀念]──> wiki/conce
                                     datasciocean-social-media：Stage 2 把觀念做成 IG / Threads / 短影音等內容
 ```
 
-- 本 repo 只做 Stage 1。**Stage 2 在另一個 repo**（`datasciocean-social-media`），本 repo 不放任何貼文、影音腳本、系列、發布狀態或視覺設計欄位。
+- 本 repo 定位為 **Truth & Graph Layer**（事實正確性把關＋跨文章知識圖譜），只做 Stage 1。**Presentation Layer 在下游 repo**（`datasciocean-social-media`、`datasciocean-video`），本 repo 不放任何貼文、影音腳本、系列、發布狀態或視覺設計欄位。
+- 若部落格文章為「由本 wiki 反向綜述多篇論文」產出（front matter 含 `synthesis: true`），Stage 1 一律跳過不提煉，避免知識自我回授污染圖譜。
 - 兩個 repo 唯一的交接契約是 [`docs/card-format.md`](docs/card-format.md)。
 
 ## 每次開始前
@@ -54,7 +55,7 @@ AGENTS.md
 .claude/skills                    指向 ../.agents/skills 的 symlink（保持勿刪）
 docs/                             card-format.md（契約）、status.md、stage1-token-usage.md
 config/                           params.yaml、background-terms.md
-wiki/                             index.md（程式產生）、concepts/<id>.md、figures/<article>/
+wiki/                             index.md、clusters.md（程式產生）、concepts/<id>.md、figures/<article>/
 blog/                             blog submodule（唯讀）
 tests/                            test_stage1_programs.py、fixtures/concepts/
 ```
