@@ -25,6 +25,7 @@ related:
   - skillopt-blind-acceptance-gate
   - propose-validate-reject-evolution-loop
   - skillzip-zip-on-write-prevent-redundancy
+  - skillorchestra-skill-handbook
 status: active
 ---
 

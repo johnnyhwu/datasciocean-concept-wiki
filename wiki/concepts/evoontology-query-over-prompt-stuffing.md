@@ -26,6 +26,7 @@ related:
   - single-loop-progressive-disclosure
   - pg-local-subgraph-vs-full-graph
   - relevance-vs-redundancy-compression
+  - skill-granularity-match-orchestrator
 status: active
 ---
 

@@ -36,6 +36,7 @@ related:
   - clm-text-steering-and-skill-evolution
   - skillzip-typed-contract-coverage-constraint
   - skillzip-zip-on-write-prevent-redundancy
+  - skillorchestra-skill-handbook
 status: active
 ---
 

@@ -27,6 +27,7 @@ related:
   - rag-planner-single-round-vs-agentic
   - single-loop-progressive-disclosure
   - discard-history-relevance-at-the-time
+  - skill-granularity-match-orchestrator
 status: active
 ---
 

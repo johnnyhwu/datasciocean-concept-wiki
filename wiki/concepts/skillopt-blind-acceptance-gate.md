@@ -26,6 +26,7 @@ related:
   - subagent-fold-eval-gated-migration
   - evoontology-evolution-loop-gate-first
   - propose-validate-reject-evolution-loop
+  - skill-granularity-match-orchestrator
 status: active
 ---
 
