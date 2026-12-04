@@ -35,6 +35,7 @@ related:
   - skillopt-blind-acceptance-gate
   - subagent-fold-eval-gated-migration
   - propose-validate-reject-evolution-loop
+  - harness-tuning-controlled-experiment
 status: active
 ---
 

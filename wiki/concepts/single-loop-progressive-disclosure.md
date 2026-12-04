@@ -29,6 +29,7 @@ related:
   - tree-routing-bounded-by-node-descriptions
   - evoontology-query-over-prompt-stuffing
   - pg-local-subgraph-vs-full-graph
+  - harness-component-cost-tiers
 status: active
 ---
 

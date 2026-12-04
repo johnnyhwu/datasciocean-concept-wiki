@@ -28,6 +28,7 @@ related:
   - skillopt-blind-acceptance-gate
   - subagent-fold-eval-gated-migration
   - clm-text-steering-and-skill-evolution
+  - harness-tuning-controlled-experiment
 status: active
 ---
 
