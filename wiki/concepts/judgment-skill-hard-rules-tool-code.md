@@ -30,6 +30,7 @@ related:
   - typed-visual-tools-over-freeform-query
   - skillzip-typed-contract-coverage-constraint
   - skillorchestra-skill-handbook
+  - harness-component-cost-tiers
 status: active
 ---
 

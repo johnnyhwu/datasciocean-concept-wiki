@@ -27,6 +27,7 @@ related:
   - pg-local-subgraph-vs-full-graph
   - relevance-vs-redundancy-compression
   - skill-granularity-match-orchestrator
+  - harness-component-cost-tiers
 status: active
 ---
 
