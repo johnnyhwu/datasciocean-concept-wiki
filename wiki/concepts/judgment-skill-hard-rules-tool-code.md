@@ -29,6 +29,7 @@ related:
   - jevact-pre-execution-gate
   - typed-visual-tools-over-freeform-query
   - skillzip-typed-contract-coverage-constraint
+  - skillorchestra-skill-handbook
 status: active
 ---
 
