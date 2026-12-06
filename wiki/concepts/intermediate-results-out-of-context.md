@@ -25,6 +25,7 @@ related:
   - context-chunk-keep-offload-compress-delete
   - context-edit-cost-by-position
   - skillstate-state-replaces-history
+  - agent-cost-cache-read-dominates
 status: active
 ---
 
