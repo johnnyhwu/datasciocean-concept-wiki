@@ -1,6 +1,6 @@
 # 觀念庫圖譜聚落與跨文章樞紐（程式產生，不手改）
 
-有效觀念卡：**125** 張｜圖譜連線：**323** 條｜跨文章聚落：**1** 個｜單篇聚落：**1** 個
+有效觀念卡：**128** 張｜圖譜連線：**329** 條｜跨文章聚落：**1** 個｜單篇聚落：**1** 個
 
 ## 1. 高跨文章橋接樞紐（最適合當跨論文綜述 Blog／大片核心）
 
@@ -16,6 +16,7 @@
 | `confidence-three-metrics` | 6 | 6 | 7 | 評估一個會給信心的分類器，要分三件事看：準確度看判決對不對；AUROC 只看 q 的順序；Brier 與 NLL 看 q 的數字大小；而溫度縮放（一種校準）只動數字這一件，二選一時不動排序與判決 | cer-process-confidence-weighted-voting, jevact-pre-execution-gate, jevmem-small-scorer-controls-memory, rlcd-proper-scoring-reward, shared-context-batched-judgments, verifier-expected-value-vs-argmax |
 | `jevact-pre-execution-gate` | 5 | 6 | 10 | LLM agent 說錯一句話，下一輪還能更正；做錯一件事就難了。JevAct 在 agent「提出動作」和「執行動作」之間加了一道閘門，只攔兩類難以挽回的動作：寫入型工具呼叫（write call，會改變資料庫的呼叫），以及放棄或轉接真人（hand-off）；上線時 Kev 只有在很有把握時才擋下，並附上回饋，讓 agent 在有限次數內修正 | claude-code-permission-blast-radius, confidence-three-metrics, jev-cascade-overview, jev-decision-layer-overview, judgment-skill-hard-rules-tool-code, llm-patch-validation-format-not-semantics |
 | `single-loop-progressive-disclosure` | 5 | 6 | 10 | 當初拆 subagent 的主要理由，是「所有專業知識塞進一個 prompt 會太長」；知識改成按需載入之後，這個理由就不成立了 | claude-code-agentic-loop-and-tools, claude-code-extension-and-context, evoontology-query-over-prompt-stuffing, harness-component-cost-tiers, pg-local-subgraph-vs-full-graph, tree-routing-bounded-by-node-descriptions |
+| `context-chunk-keep-offload-compress-delete` | 5 | 6 | 7 | context 滿了，要決定對哪一塊做什麼：之後要逐字用到而且不大的，留在 context；之後要逐字用到但很大的，存到檔案，context 只留指標，要用時再 grep；只需要大意的，壓成摘要；已經沒用的，直接刪；結構固定、常常只改一小處的，原地編輯 | agent-cost-cache-read-dominates, claude-code-extension-and-context, discard-history-relevance-at-the-time, intermediate-results-out-of-context, relevance-vs-redundancy-compression, skillstate-state-replaces-history |
 | `decisionrag-tree-navigation-decision-model` | 5 | 5 | 9 | 檢索器漏掉的段落，生成答案的 LLM 再強也看不到；DecisionRAG 的做法是乾脆不讓檢索器先篩：把語料整理成一棵樹，從上往下每一層都由一個模型判斷哪些分支值得往下翻，而且全程不生成任何 token | jev-decision-layer-overview, jevmem-small-scorer-controls-memory, rag-planner-single-round-vs-agentic, universalrag-router-design-and-rollout, videojev-candidate-scoring |
 | `evoontology-query-over-prompt-stuffing` | 5 | 5 | 9 | 知識該不該整包塞給 agent，取決於量有多大。可操作的判準是：任何要給 agent 的領域知識，只要量大到可能超出單輪任務需要的範圍，就該做成「agent 可以主動查、按需展開」的工具，而不是無條件塞進系統提示 | harness-component-cost-tiers, pg-local-subgraph-vs-full-graph, relevance-vs-redundancy-compression, single-loop-progressive-disclosure, skill-granularity-match-orchestrator |
 | `jev-decision-layer-overview` | 5 | 5 | 9 | Jev 想補的空隙是真的存在的：傳統分類器太死板，直接叫 LLM 又慢又貴還不可靠，Jev 想同時拿到 LLM 的彈性跟分類器的速度、成本、型別安全；但官方宣稱的「不會產生幻覺」只保證輸出格式合法，不保證答案正確 | decisionrag-tree-navigation-decision-model, jev-cascade-overview, jevact-pre-execution-gate, jevmem-small-scorer-controls-memory, videojev-candidate-scoring |
@@ -24,16 +25,15 @@
 | `skillopt-blind-acceptance-gate` | 5 | 5 | 8 | SkillOpt 整套設計裡最重要的工程紀律是資料隔離：優化器只能看到訓練集 D_tr 的執行軌跡，候選技能必須在它完全看不到的 D_sel 上，平均分數嚴格大於目前技能才被接受，平手不算 | clm-text-steering-and-skill-evolution, evoontology-evolution-loop-gate-first, propose-validate-reject-evolution-loop, skill-granularity-match-orchestrator, subagent-fold-eval-gated-migration |
 | `tree-routing-bounded-by-node-descriptions` | 5 | 5 | 6 | 上層做決定時，審查員只看得到節點的短描述，看不到底下的內容；描述看不出某個分支有答案，那個分支就會被剪掉，而且救不回來，所以描述的品質直接決定整個系統的召回上限 | discard-history-relevance-at-the-time, rag-planner-single-round-vs-agentic, single-loop-progressive-disclosure, skill-granularity-match-orchestrator, universalrag-router-design-and-rollout |
 | `clm-text-steering-and-skill-evolution` | 4 | 5 | 7 | 既然 context 管理變成模型自己的行為，想改變它的策略，不必改 harness 程式，直接用文字告訴模型就行；再進一步，讓另一個模型看 agent 的成功與失敗紀錄，自動把這段文字改寫得更好，一輪輪重複；演化的目標是模型權重和 harness 都不動，只搜尋「哪段文字讓 agent 平均得分最高」 | propose-validate-reject-evolution-loop, skillopt-blind-acceptance-gate, skillopt-overview, skillorchestra-skill-handbook, skillzip-zip-on-write-prevent-redundancy |
-| `context-chunk-keep-offload-compress-delete` | 4 | 5 | 6 | context 滿了，要決定對哪一塊做什麼：之後要逐字用到而且不大的，留在 context；之後要逐字用到但很大的，存到檔案，context 只留指標，要用時再 grep；只需要大意的，壓成摘要；已經沒用的，直接刪；結構固定、常常只改一小處的，原地編輯 | claude-code-extension-and-context, discard-history-relevance-at-the-time, intermediate-results-out-of-context, relevance-vs-redundancy-compression, skillstate-state-replaces-history |
 | `discard-history-relevance-at-the-time` | 4 | 4 | 8 | 要不要丟掉歷史，關鍵問題不是模型夠不夠強，而是相關性能不能在資訊出現的當下就被正確判斷；架構如果拿掉了「回頭核對原始資料」這條路，就等於把賭注全押在當下的判斷上 | context-chunk-keep-offload-compress-delete, relevance-vs-redundancy-compression, subagent-boundary-lossy-handoff, tree-routing-bounded-by-node-descriptions |
 | `evoontology-evolution-loop-gate-first` | 4 | 4 | 8 | 自我演化系統的四步循環是 diagnose（找反覆失敗模式）、attribute（先分類問題屬於哪個子系統）、patch（局部修補、一次只動一層）、gate（配對驗證，候選與父版本同條件比較）；其中 gate 是整個骨架裡最不能省的一步，對任何想做「agent 自我優化知識庫或 skill 庫」的系統，可以直接借用的優先順序是先確保有一個嚴謹的驗收閘門，再談怎麼把 diagnose 與 attribute 做細 | harness-tuning-controlled-experiment, propose-validate-reject-evolution-loop, skillopt-blind-acceptance-gate, subagent-fold-eval-gated-migration |
 | `jev-speedup-claims-confounds` | 4 | 4 | 8 | Jev 官方最常被引用的快 193.6 倍、便宜 444.6 倍，是官網上的最佳案例（best case），不是平均值；任何效能對比數字出現之前，先問三個問題：分母怎麼選的？評測方法本身有沒有讓某一方吃虧？參考答案的選擇會不會系統性偏袒某一方？ | baseline-who-built-it, decisionrag-speedup-deployment-fairness, ragu-results-peeling-confounds, videojev-speedup-vs-thinking |
 
 ## 2. 跨文章連通聚落（Connected Components，涵蓋 ≥ 2 篇文章）
 
-### 聚落 1：以 `ragu-results-peeling-confounds` 為中心（120 張卡，橫跨 27 篇文章）
+### 聚落 1：以 `ragu-results-peeling-confounds` 為中心（123 張卡，橫跨 28 篇文章）
 
-- **涵蓋文章**：`cer`, `cerebras-rag`, `claude-code`, `context-language-models`, `decision-rag`, `evoontology`, `harness2`, `is-bash-all-you-need`, `jev-as-a-judge`, `jev-mem`, `jev-overview`, `jevact`, `llm-as-a-verifier`, `persona-aware-d2s`, `procedural-graphs`, `prompt-repetition`, `ragu`, `sag`, `skill-state`, `skillopt`, `skillorchestra`, `skillzip`, `subagent-fold`, `tasteful-agent`, `universal-rag`, `videojev`, `vision-as-a-tool`
+- **涵蓋文章**：`cer`, `cerebras-rag`, `claude-code`, `coding-agents-spend-your-money`, `context-language-models`, `decision-rag`, `evoontology`, `harness2`, `is-bash-all-you-need`, `jev-as-a-judge`, `jev-mem`, `jev-overview`, `jevact`, `llm-as-a-verifier`, `persona-aware-d2s`, `procedural-graphs`, `prompt-repetition`, `ragu`, `sag`, `skill-state`, `skillopt`, `skillorchestra`, `skillzip`, `subagent-fold`, `tasteful-agent`, `universal-rag`, `videojev`, `vision-as-a-tool`
 - **成員卡（依連線度排序）**：
   - `ragu-results-peeling-confounds`（來源：`ragu`）— 把 RAGU 的實驗混淆變因一層層剝掉之後，扣掉答案格式，RAGU 對 HippoRAG 2 是追平或落後、沒有任何一項贏；整套 GraphRAG 相對於純向量檢索（NaiveRAG）的淨貢獻只有 1.2 到 4.3 pp；最漂亮的 cross-over 敘事拆開來看，主要是對手掉下去，不是它爬上來
   - `judgment-skill-hard-rules-tool-code`（來源：`subagent-fold`）— 需要判斷的交給模型或 skill，絕對不能違反的寫進 tool 程式碼，固定的機械式步驟留給一般程式碼
@@ -47,6 +47,7 @@
   - `clm-results-tight-budget-not-across-the-board`（來源：`context-language-models`）— 可以相信的是「緊預算下，CLM 以較低成本達到相當或稍好的準確率」，不能相信的是論文摘要給人的那種「全面大幅領先」的印象；blog 把論文摘要的宣稱逐列換成乾淨版本，表中每一列，論文摘要用的都是當下最好看的相對值或設定
   - `discard-history-relevance-at-the-time`（來源：`skill-state`）— 要不要丟掉歷史，關鍵問題不是模型夠不夠強，而是相關性能不能在資訊出現的當下就被正確判斷；架構如果拿掉了「回頭核對原始資料」這條路，就等於把賭注全押在當下的判斷上
   - `evoontology-evolution-loop-gate-first`（來源：`evoontology`）— 自我演化系統的四步循環是 diagnose（找反覆失敗模式）、attribute（先分類問題屬於哪個子系統）、patch（局部修補、一次只動一層）、gate（配對驗證，候選與父版本同條件比較）；其中 gate 是整個骨架裡最不能省的一步，對任何想做「agent 自我優化知識庫或 skill 庫」的系統，可以直接借用的優先順序是先確保有一個嚴謹的驗收閘門，再談怎麼把 diagnose 與 attribute 做細
+  - `intermediate-results-out-of-context`（來源：`is-bash-all-you-need`）— 模型每一輪都要把前面的全部內容重新讀一遍，所以進了上下文的每個 token，之後每一輪都要再付一次錢；讓大量的中間資料留在模型之外，是最直接的省法
   - `jev-cascade-overview`（來源：`jev-as-a-judge`）— 用 JEV 的最大標籤機率 q 當信心，沿著「有把握就採用、沒把握就轉給 GPT-6」分流，在答案能從文字讀出的任務上又準又省，在難任務與新任務上，門檻選對時準確度不掉、但省得有限
   - `jev-speedup-claims-confounds`（來源：`jev-overview`）— Jev 官方最常被引用的快 193.6 倍、便宜 444.6 倍，是官網上的最佳案例（best case），不是平均值；任何效能對比數字出現之前，先問三個問題：分母怎麼選的？評測方法本身有沒有讓某一方吃虧？參考答案的選擇會不會系統性偏袒某一方？
   - `jevact-results-gain-source`（來源：`jevact`）— 增益主要來自程式檢查；Kev 的額外貢獻依 agent 而定；Telecom 的大幅進步要打折看
@@ -59,20 +60,20 @@
   - `clm-context-as-editable-file`（來源：`context-language-models`）— CLM 把模型當前的 context 鏡像成一個檔案，模型用 Bash 想改哪裡就改哪裡，改完立刻同步回它的 live context（下一輪真正餵給模型的那份 context）。何時做與怎麼做是兩件事，過去的方法把其中一件或兩件鎖在人手裡，CLM 兩件都交給模型
   - `clm-text-steering-and-skill-evolution`（來源：`context-language-models`）— 既然 context 管理變成模型自己的行為，想改變它的策略，不必改 harness 程式，直接用文字告訴模型就行；再進一步，讓另一個模型看 agent 的成功與失敗紀錄，自動把這段文字改寫得更好，一輪輪重複；演化的目標是模型權重和 harness 都不動，只搜尋「哪段文字讓 agent 平均得分最高」
   - `confidence-three-metrics`（來源：`jev-as-a-judge`）— 評估一個會給信心的分類器，要分三件事看：準確度看判決對不對；AUROC 只看 q 的順序；Brier 與 NLL 看 q 的數字大小；而溫度縮放（一種校準）只動數字這一件，二選一時不動排序與判決
+  - `context-chunk-keep-offload-compress-delete`（來源：`context-language-models`）— context 滿了，要決定對哪一塊做什麼：之後要逐字用到而且不大的，留在 context；之後要逐字用到但很大的，存到檔案，context 只留指標，要用時再 grep；只需要大意的，壓成摘要；已經沒用的，直接刪；結構固定、常常只改一小處的，原地編輯
   - `decisionrag-speedup-deployment-fairness`（來源：`decision-rag`）— 和 reranker、GPT-5 重排比的加速，部署條件不對等，只能當參考；同一棵樹上把逐字生成換成判斷的那組比較才乾淨，準確度互有勝負，延遲差 34 到 145 倍
-  - `intermediate-results-out-of-context`（來源：`is-bash-all-you-need`）— 模型每一輪都要把前面的全部內容重新讀一遍，所以進了上下文的每個 token，之後每一輪都要再付一次錢；讓大量的中間資料留在模型之外，是最直接的省法
   - `jevmem-read-plan-expand-stop`（來源：`jev-mem`）— Jev-Mem 的讀取是「訂計畫、逐輪展開、判斷停止」的迴圈：出發前只看問題，就決定好開哪幾種邊、每種邊有幾張票、最多走幾層；每輪沿邊找鄰居、Jev 打分、只留前 10 名；每輪開始前，「證據夠了」或「再找也沒用」就停。一條規則防找太少、一條防找不停，再加上硬上限兜底
   - `jevmem-small-scorer-controls-memory`（來源：`jev-mem`）— agent 記憶裡的這些判斷，答案都是「是／否」或一個分數，不是一段文字；判斷很多、又卡在使用者要等的路上，blog 認為這正好是一個只會打分數的小模型能接手的工作。Jev-Mem 的主張是把這些判斷全部交給一個只輸出 0 到 1 之間的分數的小模型 Jev，大 LLM 只在最後負責寫答案
   - `llm-patch-validation-format-not-semantics`（來源：`skill-state`）— 驗證只擋得住格式：任何「LLM 產生結構化輸出、程式自動套用」的設計，都要記得驗證擋不住「格式對、內容錯」
   - `rag-planner-single-round-vs-agentic`（來源：`cerebras-rag`）— Planner 負責路由，不負責思考夠不夠：LLM 被用來動態決定「這次該用哪些工具」，但整條處理線是決策一次、平行執行一次、synthesis 一次，沒有「證據不夠、回頭再查一輪」的迴圈，本質上是單輪 pipeline，不是 agentic loop
   - `rlcd-proper-scoring-reward`（來源：`jev-overview`）— RLCD 想解決的不是「LLM 沒有機率值」，而是「RLHF 這個訓練過程，把原本還算誠實的機率值訓練壞了」；它的 reward 不是由另一個模型的主觀判斷給的，而是直接用一條數學公式（proper scoring rule），根據猜的機率和實際發生的結果計算出來，讓模型在誠實報告自己真實機率的時候拿到的期望分數最高
   - `single-pass-wide-cheap-not-deep`（來源：`jev-overview`）— 拆解子問題時，不能只拆到「主題夠窄」，還要拆到判斷本身夠淺：凡是需要「先計算、先比較、先排除干擾」這類前置推理的部分，應該用自己的程式碼先做完，只把「最後一步、不需要中間推理的判斷」留給 Jev 這類沒有思維鏈能力的單次前向傳播模型
+  - `skillstate-state-replaces-history`（來源：`skill-state`）— SKILL.state 把「現在的世界狀態」和「歷史文字」分開，prompt 就不再隨步數變長：模型每一步只看任務指令、結構化狀態、最新觀察，思考過程用完就丟，整體成本從隨步數平方成長，變成線性成長
   - `skillzip-typed-contract-coverage-constraint`（來源：`skillzip`）— SkillZip 先把 skill 文字解析成一份「打了型別的合約」，再用「定義一次、到處引用」的邏輯把重複的部分收斂掉，同時用一條硬性規則保證原本每一條規則的意思壓縮完都還找得到；整個瘦身過程不跑任何一次任務去驗證，論文稱這個特性為 evaluation-free
   - `stateful-and-budget-matched-controls`（來源：`skill-state`）— Stateful 是最關鍵的對照組，只有這一組比較，才真正驗證了「丟掉歷史」這個決定有沒有價值；預算對齊控制組則專門排除「贏只是因為 prompt 比較短」，證明贏的是「結構化」，而不只是「變短」，這個方法論比論文的核心主張更值得留在腦子裡
   - `subagent-fold-eval-gated-migration`（來源：`subagent-fold`）— 遷移的原則是一次只改一件事，每一步都用 eval 確認沒有退步；要不要折，由分數決定，不由直覺決定
   - `claude-code-extension-and-context`（來源：`claude-code`）— Claude Code 的摘要、範圍化委派、專案設定檔這三個機制單獨拿出來看都不算新穎，真正讓它們成為「Harness」而非單純「功能」的，是它們能自動彼此組合；結語也說，包含 Skills、Hooks、MCP 在內的這些機制單獨拿出來看都不算特殊技術，真正讓它能運作的，是它們被設計成可以彼此組合
   - `claude-code-permission-blast-radius`（來源：`claude-code`）— 一個能無人看管地執行任意 shell 指令、修改檔案的 Agent，需要一層不能單純仰賴模型「每次都猜對」的安全機制；目標不是讓 Agent 完全不可能犯錯，而是讓犯錯的代價變得低廉且可逆，使迴圈得以持續運作，而不需要人類在每一次失誤時都出手介入
-  - `context-chunk-keep-offload-compress-delete`（來源：`context-language-models`）— context 滿了，要決定對哪一塊做什麼：之後要逐字用到而且不大的，留在 context；之後要逐字用到但很大的，存到檔案，context 只留指標，要用時再 grep；只需要大意的，壓成摘要；已經沒用的，直接刪；結構固定、常常只改一小處的，原地編輯
   - `decisionrag-results-gain-source`（來源：`decision-rag`）— DecisionRAG 和 GPT-5 重排大約打平，混合版小勝；光是讓 Jev 直接重排向量檢索的結果，就已經勝過專用 reranker（這是模型本身還是打分方式的功勞，論文沒拆開）；沿樹導航的額外貢獻只在 CQA 和 NQ 上看得到，而且贏在排序，不在召回
   - `entity-resolution-not-clustering`（來源：`ragu`）— 去重（entity resolution）跟分群（clustering）其實是兩種性質不同的任務；blog 對 RAGU 的評價是，DBSCAN 在這裡不是必要的，「門檻加 union-find」能做到同樣的事，而且更好調、更好 debug
   - `graph-vs-vector-clustering-modularity`（來源：`ragu`）— 社群偵測就是分群，只是輸入是圖而不是向量，差別在用什麼定義「像」：向量分群（k-means / DBSCAN）的「像」是向量距離近（語意相似），會分到一起的是同類的東西；圖分群（Leiden）的「像」是連得多（結構相關），會分到一起的是有關係的東西；向量分群給你「分類」，圖分群給你「主題」
@@ -83,7 +84,6 @@
   - `ragu-pipeline-two-stage-extraction-consolidation`（來源：`ragu`）— RAGU 的六個步驟跟 Microsoft GraphRAG、LightRAG 相比，差別只有 Step 3（去重與摘要，consolidation）這一格，其他每一格都是既有做法，而論文從頭到尾沒有做「有 Step 3 vs 沒 Step 3」的 ablation；blog 認為它的兩階段 typed extraction 是個可以單獨拿走用的好 pattern
   - `relevance-vs-redundancy-compression`（來源：`skillzip`）— 判斷一份文件該怎麼壓縮或精簡，先問有沒有一個明確、當下的使用情境可以拿來當篩選依據：有的話用 relevance（相關性）思路，刪掉跟當下無關的；沒有、要對所有未來情境都成立的話，只能用 redundancy（重複性）思路，合併講同一件事的內容
   - `skillstate-results-cost-vs-accuracy`（來源：`skill-state`）— SKILL.state 這篇論文省錢的證據很硬，變準的證據沒那麼穩：「準確率全面提升」會隨環境的關聯密度出現反例，跨所有環境都穩定成立的優勢，只有 token 節省
-  - `skillstate-state-replaces-history`（來源：`skill-state`）— SKILL.state 把「現在的世界狀態」和「歷史文字」分開，prompt 就不再隨步數變長：模型每一步只看任務指令、結構化狀態、最新觀察，思考過程用完就丟，整體成本從隨步數平方成長，變成線性成長
   - `skillzip-zip-on-write-prevent-redundancy`（來源：`skillzip`）— 論文的 takeaway 是「redundancy is cheaper to prevent than to remove」：冗餘「預防」比「事後清除」便宜；SkillZip 的持續壓縮模式 Zip-on-Write 在新增時就順手整理，越早開啟效果越好，不用等膨脹了才回頭處理
   - `subagent-boundary-lossy-handoff`（來源：`subagent-fold`）— 多 subagent 架構的毛病很多，但最根本的是每次交接都經過一份別人寫的摘要，被省略的細節就此消失
   - `taste-fork-outcome-labels`（來源：`tasteful-agent`）— 同一個任務的多次嘗試，在中途分歧之前完全相同，最後的結果就是岔路口那個決策的標籤：軌跡的後半段，就是前半段決策的答案卷
@@ -91,6 +91,7 @@
   - `verifier-results-how-to-read`（來源：`llm-as-a-verifier`）— 主表只有「同一候選池」那一半能歸功給 verifier，而機器人這一列是同一個模型只改解碼方式，是最乾淨的因果證據；論文說這個分數可以兼作進度預警，但它自己的統計（成功與失敗軌跡只差 0.079）並不支持
   - `videojev-candidate-scoring`（來源：`videojev`）— VideoJev 把影片的時間定位和選擇題統一改成對候選打分：模型只做一次前向，從候選與決策符號的位置讀出隱藏狀態，交給同一個共用打分頭算分數，完全不生成答案；同一支影片的前綴只算一次
   - `videojev-speedup-vs-thinking`（來源：`videojev`）— VideoJev 準確度全面贏過同骨幹 Instruct，但論文主打的「快 100 倍以上」是對長推理的 Thinking 模式（129 倍與 100 倍）；對同樣直接答題的 Instruct，選擇題只快 1.2 倍與 1.6 倍
+  - `agent-cost-cache-read-dominates`（來源：`coding-agents-spend-your-money`）— 在 OpenHands 上跑 SWE-bench 的 coding agent，成本幾乎完全由 input token 驅動，input 與 output 比例是 153.85 比 1；帳單的主角是 cache read 而不是 output，雖然 output token 的單價大約是 cache read 的 80 倍
   - `bash-add-ons-no-detectable-gain`（來源：`is-bash-all-you-need`）— 在 Bash 上再加東西，沒看到分數好處：typed tools 與自造工具都只是讓 token 變多；但「看不出差異」不等於「沒有差異」，加 typed tools 或自造工具在分數上「看不出差異」，能排除的只是「大於約 2 到 3 pp 的好處」，比這小的效果，這個實驗不能證明也不能否定
   - `claude-code-agentic-loop-and-tools`（來源：`claude-code`）— Claude Code 以 CLI(以及 SDK)行程的形式運作，其核心其實只有一個原語：一個能呼叫工具、觀察結果、並決定下一步該做什麼的 LLM——如此反覆，直到它自己判斷任務已經完成
   - `evoontology-three-layer-ontology`（來源：`evoontology`）— EvoOntology 想解決的是 data agent 事前不認識資料、每次都要重新摸索的問題，做法是在 agent 與資料之間放一層可查詢、會演化的 ontology，由 Schema、Content、Tool 三層組成
@@ -139,6 +140,8 @@
   - `taste-privileged-teacher-distillation`（來源：`tasteful-agent`）— 同一個模型當老師與學生，老師多看到答案；學生先用 forward KL 學老師的推理，再在自己的推理後面校準最後的選擇。學生在沒見過的任務上，準確率從 30.0% 升到 47.9%，但這個數字目前只能當方向性的訊號
   - `universalrag-routing-over-unified-embedding`（來源：`universal-rag`）— UniversalRAG 的核心思維是：與其強行將所有模態對齊到同一個混亂的向量空間，不如建立一個聰明的 Router，實現「先診斷、後抓藥」的精準檢索；它成功的關鍵在於解耦，不追求一個萬能的向量空間，而是讓每種數據在自己最擅長的索引空間裡被檢索
   - `vaat-comparison-bottleneck-visual-toolbox`（來源：`vision-as-a-tool`）— 看圖寫程式的迴圈裡，寫程式和渲染都有確定的工具，卡住的是比對；VHarness 不改、不訓練寫碼者，用同一個 Gemini-3.8-Flash 加五份提示詞做成五個視覺工具，透過 MCP 讓寫碼者自由呼叫
+  - `agent-cost-high-spend-failure-signal`（來源：`coding-agents-spend-your-money`）— 把同一題的 4 次執行依 token 消耗由低到高分成四組（MinCost、LowerCost、UpperCost、MaxCost）比較成功率，成功率在中等成本那組達到高點，之後在最貴的兩組停滯、甚至往下掉；成本暴增的軌跡，對同一個檔案重複 view 與重複 modify 的頻率在最貴的 MaxCost 組急劇竄高
+  - `agent-cost-upfront-quote-unreliable`（來源：`coding-agents-spend-your-money`）— 人類難度標籤和 agent 自我估價都估不準 coding agent 的 token 成本：人類預估難度與 agent 實際 token 消耗的等級相關（Kendall τb）只有 0.32；讓模型自我估價，預測值與實際值的皮爾森相關最佳也只有 Sonnet 4.5 output token 預測的 0.39，而且幾乎所有模型都穩定地估太低
   - `cascade-threshold-and-failure-mode`（來源：`jev-as-a-judge`）— 串接的門檻 τ 是第一階段判官、強判官、任務三者的函數，換任何一個都要用自己的標註資料重選；門檻選對時，好的串接設計失敗時是把成本推高，而不是把錯誤放行
   - `decision-transformer-reward-conditioning`（來源：`persona-aware-d2s`）— Decision Transformer 的提案是把強化學習（RL）問題重新包裝成序列預測問題，用 GPT 式的監督學習訓練，完全不估計價值函數、不做 bootstrapping；訓練時是「觀察別人怎麼走、最後拿多少分，學會兩者的關聯」，使用時是「你先設定想要的分數，模型回推該怎麼走」
   - `forward-kl-truncation-teacher-topk`（來源：`tasteful-agent`）— forward KL 截斷時，保留老師機率最高的前 K 名；判斷規則是截斷時保留「加權那一方」的高機率項

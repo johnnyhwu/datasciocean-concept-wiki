@@ -29,6 +29,7 @@ related:
   - discard-history-relevance-at-the-time
   - intermediate-results-out-of-context
   - context-chunk-keep-offload-compress-delete
+  - agent-cost-cache-read-dominates
 status: active
 ---
 
