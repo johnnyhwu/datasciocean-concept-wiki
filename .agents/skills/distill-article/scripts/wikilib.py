@@ -53,7 +53,7 @@ def strip_front_matter(text: str) -> str:
 
 
 _QUOTE_MARKS = "“”\"'‘’「」『』"
-_SHORTCODE = re.compile(r"\{\{[<%].*?[>%]\}\}")
+_SHORTCODE = re.compile(r"\{\{[<%].*?[>%]\}\}", re.S)
 
 
 def normalize(text: str) -> str:
@@ -96,6 +96,7 @@ class Blog:
     body: str = ""  # 去掉 front matter 的原始 markdown
     sections: list[Section] = field(default_factory=list)
     captions_norm: list[str] = field(default_factory=list)  # 圖片 shortcode 的圖說（正規化）；不在 full_norm 內
+    synthesis: bool = False  # 跨論文綜述文標記（synthesis: true 一律跳過不提煉）
 
 
 def load_blog(slug: str, params: dict | None = None) -> Blog:
@@ -103,7 +104,9 @@ def load_blog(slug: str, params: dict | None = None) -> Blog:
     raw = path.read_text(encoding="utf-8")
     body = strip_front_matter(raw)
     fm = re.match(r"^---\n(.*?)\n---", raw, re.S)
-    fm_title = str((yaml.safe_load(fm.group(1)) or {}).get("title", "")) if fm else ""
+    fm_data = (yaml.safe_load(fm.group(1)) or {}) if fm else {}
+    fm_title = str(fm_data.get("title", ""))
+    fm_synthesis = bool(fm_data.get("synthesis", False))
     lines = body.splitlines()
     heads = []  # (line_idx, level, title)
     in_code = False
@@ -124,7 +127,7 @@ def load_blog(slug: str, params: dict | None = None) -> Blog:
         sec_text = "\n".join(lines[i + 1:end])
         secs.append(Section(title=title, level=level, body_norm=normalize(sec_text),
                             title_norm=normalize(title)))
-    blog = Blog(slug=slug, path=path, full_norm=normalize(body), title=fm_title, body=body, sections=secs)
+    blog = Blog(slug=slug, path=path, full_norm=normalize(body), title=fm_title, body=body, sections=secs, synthesis=fm_synthesis)
     blog.captions_norm = [normalize(i["caption"]) for i in blog_images(blog) if i["caption"]]
     return blog
 
@@ -132,12 +135,13 @@ def load_blog(slug: str, params: dict | None = None) -> Blog:
 # ---------------------------------------------------------------- blog 圖片（image shortcode）
 
 _IMG_SHORTCODE = re.compile(r"\{\{<\s*image\s+(.*?)\s*>\}\}", re.S)
+_DIAGRAM_SHORTCODE = re.compile(r"\{\{<\s*diagram\s+(.*?)\s*>\}\}", re.S)
 _SC_ATTR = re.compile(r'(\w+)\s*=\s*"((?:[^"\\]|\\.)*)"')
 _HEADING = re.compile(r"^#{2,6}\s+(.*\S)\s*$", re.M)
 
 
 def blog_images(blog: Blog) -> list[dict]:
-    """blog 內文裡所有 `{{< image src=… caption=… >}}`：src、alt、caption（跳脫引號還原）、所在小節標題。"""
+    """blog 內文裡所有 `{{< image >}}` 與 `{{< diagram >}}`：src、alt、caption（跳脫引號還原）、所在小節標題。"""
     out = []
     for m in _IMG_SHORTCODE.finditer(blog.body):
         attrs = {k: v.replace('\\"', '"') for k, v in _SC_ATTR.findall(m.group(1))}
@@ -145,6 +149,14 @@ def blog_images(blog: Blog) -> list[dict]:
             continue
         heads = _HEADING.findall(blog.body[:m.start()])
         out.append({"src": attrs["src"], "alt": attrs.get("alt", ""), "caption": attrs.get("caption", ""),
+                    "section": heads[-1] if heads else ""})
+    for m in _DIAGRAM_SHORTCODE.finditer(blog.body):
+        attrs = {k: v.replace('\\"', '"') for k, v in _SC_ATTR.findall(m.group(1))}
+        src = attrs.get("desktop") or attrs.get("src")
+        if not src:
+            continue
+        heads = _HEADING.findall(blog.body[:m.start()])
+        out.append({"src": src, "alt": attrs.get("alt", ""), "caption": attrs.get("caption", ""),
                     "section": heads[-1] if heads else ""})
     return out
 
