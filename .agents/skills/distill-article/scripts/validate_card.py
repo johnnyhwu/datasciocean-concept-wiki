@@ -132,6 +132,9 @@ def check_card(card: W.Card, all_ids: set[str], params: dict, blogs: dict) -> tu
         except FileNotFoundError as e:
             err.append(f"blog 文章不存在：{e}")
             continue
+        if blog.synthesis:
+            err.append(f"sources[{slug}] 標註 synthesis: true（跨論文綜述文），依契約不得提煉觀念卡")
+            continue
         if s.get("article_title") and W.normalize(str(s["article_title"])) != W.normalize(blog.title):
             err.append(f"sources[{slug}].article_title 與 blog 標題不一致：{s['article_title']!r} ≠ {blog.title!r}")
         secs = s.get("sections") or []
