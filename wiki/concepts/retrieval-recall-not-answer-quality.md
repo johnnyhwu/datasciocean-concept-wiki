@@ -23,6 +23,8 @@ related:
   - graph-vs-vector-clustering-modularity
   - small-extractor-saturation-not-scale
   - ragu-pipeline-two-stage-extraction-consolidation
+  - corpusmap-results-gain-source
+  - table-record-match-bag-of-records
 status: active
 ---
 

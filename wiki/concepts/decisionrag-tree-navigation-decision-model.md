@@ -37,6 +37,7 @@ related:
   - jevmem-small-scorer-controls-memory
   - jev-decision-layer-overview
   - videojev-candidate-scoring
+  - corpusmap-entity-map-method
 status: active
 ---
 

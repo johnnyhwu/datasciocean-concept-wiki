@@ -30,6 +30,8 @@ related:
   - pg-results-and-expert-graph-collapse
   - jev-speedup-claims-confounds
   - videojev-speedup-vs-thinking
+  - parsebench-leaderboard-discount
+  - rrsi-results-transfer-over-evolve
 status: active
 ---
 

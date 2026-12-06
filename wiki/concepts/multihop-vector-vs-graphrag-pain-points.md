@@ -17,6 +17,7 @@ related:
 - sag-latent-hyperedge-one-hop
 - ragu-results-peeling-confounds
 - ragu-pipeline-two-stage-extraction-consolidation
+- multi-document-vs-multi-hop
 status: active
 ---
 

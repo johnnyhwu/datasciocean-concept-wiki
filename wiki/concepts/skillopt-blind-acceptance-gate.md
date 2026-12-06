@@ -27,6 +27,9 @@ related:
   - evoontology-evolution-loop-gate-first
   - propose-validate-reject-evolution-loop
   - skill-granularity-match-orchestrator
+  - selfindex-validation-gate
+  - rrsi-proposal-acceptance-guardrails
+  - adaptive-data-reuse-winners-curse
 status: active
 ---
 

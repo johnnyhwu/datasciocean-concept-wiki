@@ -29,6 +29,9 @@ related:
   - subagent-fold-eval-gated-migration
   - clm-text-steering-and-skill-evolution
   - harness-tuning-controlled-experiment
+  - selfindex-validation-gate
+  - ctx2skill-cross-time-replay
+  - rrsi-proposal-acceptance-guardrails
 status: active
 ---
 
