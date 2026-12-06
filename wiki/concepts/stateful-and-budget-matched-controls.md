@@ -26,6 +26,7 @@ related:
   - baseline-who-built-it
   - ragu-results-peeling-confounds
   - typed-visual-tools-over-freeform-query
+  - selfindex-results-confound-checks
 status: active
 ---
 

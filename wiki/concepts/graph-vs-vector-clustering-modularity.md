@@ -23,6 +23,7 @@ related:
   - small-extractor-saturation-not-scale
   - ragu-pipeline-two-stage-extraction-consolidation
   - sag-latent-hyperedge-one-hop
+  - bipartite-shared-neighbor-over-edges
 status: active
 ---
 

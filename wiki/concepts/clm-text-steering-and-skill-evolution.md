@@ -26,6 +26,7 @@ related:
   - propose-validate-reject-evolution-loop
   - skillzip-zip-on-write-prevent-redundancy
   - skillorchestra-skill-handbook
+  - ctx2skill-self-play-method
 status: active
 ---
 

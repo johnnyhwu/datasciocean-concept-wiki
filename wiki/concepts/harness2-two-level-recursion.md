@@ -23,6 +23,7 @@ related:
   - harness-component-cost-tiers
   - harness2-results-cost-and-deployment
   - skillzip-zip-on-write-prevent-redundancy
+  - rrsi-proposal-acceptance-guardrails
 status: active
 ---
 

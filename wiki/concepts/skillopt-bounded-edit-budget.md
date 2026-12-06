@@ -27,6 +27,7 @@ related:
   - skillopt-overview
   - skillopt-batch-evidence-minibatch
   - skillopt-blind-acceptance-gate
+  - rrsi-proposal-acceptance-guardrails
 status: active
 ---
 

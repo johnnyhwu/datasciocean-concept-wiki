@@ -32,6 +32,7 @@ related:
   - skillopt-blind-acceptance-gate
   - evoontology-evolution-loop-gate-first
   - propose-validate-reject-evolution-loop
+  - noise-band-floor-lenient-vs-strict
 status: active
 ---
 
