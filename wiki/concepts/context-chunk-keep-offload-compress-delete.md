@@ -22,6 +22,7 @@ related:
   - skillstate-state-replaces-history
   - discard-history-relevance-at-the-time
   - relevance-vs-redundancy-compression
+  - agent-cost-cache-read-dominates
 status: active
 ---
 
