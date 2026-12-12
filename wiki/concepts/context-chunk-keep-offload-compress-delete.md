@@ -23,6 +23,7 @@ related:
   - discard-history-relevance-at-the-time
   - relevance-vs-redundancy-compression
   - agent-cost-cache-read-dominates
+  - always-on-sleep-wake-event-inbox
 status: active
 ---
 

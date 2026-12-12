@@ -30,6 +30,7 @@ related:
   - evoontology-query-over-prompt-stuffing
   - pg-local-subgraph-vs-full-graph
   - harness-component-cost-tiers
+  - always-on-memory-anti-rot
 status: active
 ---
 
