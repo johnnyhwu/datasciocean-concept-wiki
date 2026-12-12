@@ -25,6 +25,7 @@ related:
   - single-loop-progressive-disclosure
   - judgment-skill-hard-rules-tool-code
   - subagent-fold-eval-gated-migration
+  - persistent-agent-goal-engineering
 status: active
 ---
 

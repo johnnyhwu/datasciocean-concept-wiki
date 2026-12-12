@@ -32,6 +32,7 @@ related:
   - clm-results-tight-budget-not-across-the-board
   - claude-code-extension-and-context
   - bash-vs-typed-tools-results
+  - always-on-sleep-wake-event-inbox
 status: active
 ---
 

@@ -28,6 +28,7 @@ related:
   - relevance-vs-redundancy-compression
   - skill-granularity-match-orchestrator
   - harness-component-cost-tiers
+  - always-on-memory-anti-rot
 status: active
 ---
 
