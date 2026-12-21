@@ -24,6 +24,7 @@ related:
   - claude-code-extension-and-context
   - discard-history-relevance-at-the-time
   - persistent-agent-goal-engineering
+  - harness-component-ablations
 status: active
 ---
 

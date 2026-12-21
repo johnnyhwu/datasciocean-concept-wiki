@@ -21,6 +21,7 @@ related:
   - prompt-repetition-free-lunch-latency
   - intermediate-results-out-of-context
   - always-on-sleep-wake-event-inbox
+  - compaction-threshold-escape-valve
 status: active
 ---
 

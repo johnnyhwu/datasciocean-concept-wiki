@@ -24,6 +24,7 @@ related:
   - relevance-vs-redundancy-compression
   - agent-cost-cache-read-dominates
   - always-on-sleep-wake-event-inbox
+  - compaction-threshold-escape-valve
 status: active
 ---
 

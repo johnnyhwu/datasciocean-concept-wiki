@@ -28,6 +28,7 @@ related:
   - claude-code-agentic-loop-and-tools
   - clm-context-as-editable-file
   - typed-visual-tools-over-freeform-query
+  - harness-component-ablations
 status: active
 ---
 

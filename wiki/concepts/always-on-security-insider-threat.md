@@ -19,6 +19,7 @@ related:
   - persistent-agent-goal-engineering
   - claude-code-permission-blast-radius
   - judgment-skill-hard-rules-tool-code
+  - harness-system-failure-modes
 status: active
 ---
 
