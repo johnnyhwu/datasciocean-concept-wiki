@@ -31,6 +31,7 @@ related:
   - pg-local-subgraph-vs-full-graph
   - harness-component-cost-tiers
   - always-on-memory-anti-rot
+  - harness-component-ablations
 status: active
 ---
 

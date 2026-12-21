@@ -26,6 +26,7 @@ related:
   - context-edit-cost-by-position
   - skillstate-state-replaces-history
   - agent-cost-cache-read-dominates
+  - harness-tax-three-cost-sinks
 status: active
 ---
 

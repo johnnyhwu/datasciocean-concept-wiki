@@ -29,6 +29,7 @@ related:
   - baseline-who-built-it
   - intermediate-results-out-of-context
   - claude-code-permission-blast-radius
+  - harness-component-ablations
 status: active
 ---
 
