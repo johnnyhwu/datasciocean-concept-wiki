@@ -28,6 +28,7 @@ related:
   - baseline-who-built-it
   - intermediate-results-out-of-context
   - claude-code-permission-blast-radius
+  - toolset-vs-bash-capability-crossover
 status: active
 ---
 

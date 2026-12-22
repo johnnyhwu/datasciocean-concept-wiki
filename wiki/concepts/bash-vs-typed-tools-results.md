@@ -29,6 +29,7 @@ related:
   - clm-context-as-editable-file
   - typed-visual-tools-over-freeform-query
   - harness-component-ablations
+  - toolset-vs-bash-capability-crossover
 status: active
 ---
 
