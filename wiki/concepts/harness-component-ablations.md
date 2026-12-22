@@ -29,6 +29,7 @@ related:
   - subagent-boundary-lossy-handoff
   - ptc-batching-vs-reach
   - bash-vs-typed-tools-results
+  - harness-design-conditional-system
 status: active
 ---
 

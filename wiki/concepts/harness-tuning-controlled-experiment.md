@@ -26,6 +26,7 @@ related:
   - propose-validate-reject-evolution-loop
   - skillopt-batch-evidence-minibatch
   - adaptive-data-reuse-winners-curse
+  - harness-design-conditional-system
 status: active
 ---
 

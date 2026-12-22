@@ -25,6 +25,7 @@ related:
   - agent-cost-cache-read-dominates
   - always-on-sleep-wake-event-inbox
   - compaction-threshold-escape-valve
+  - context-mgmt-survival-staged-elision
 status: active
 ---
 

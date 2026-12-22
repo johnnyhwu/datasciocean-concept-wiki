@@ -30,6 +30,7 @@ related:
   - intermediate-results-out-of-context
   - claude-code-permission-blast-radius
   - harness-component-ablations
+  - toolset-vs-bash-capability-crossover
 status: active
 ---
 

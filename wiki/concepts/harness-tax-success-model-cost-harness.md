@@ -25,6 +25,7 @@ related:
   - harness-component-ablations
   - compaction-threshold-escape-valve
   - harness2-results-cost-and-deployment
+  - harness-design-conditional-system
 status: active
 ---
 
