@@ -23,6 +23,7 @@ related:
   - skillopt-blind-acceptance-gate
   - ctx2skill-cross-time-replay
   - harness-tuning-controlled-experiment
+  - activesaddler-llm-arm-scoring
 status: active
 ---
 

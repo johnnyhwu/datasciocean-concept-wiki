@@ -27,6 +27,8 @@ related:
   - skillopt-batch-evidence-minibatch
   - adaptive-data-reuse-winners-curse
   - harness-design-conditional-system
+  - activesaddler-curriculum-overview-results
+  - activesaddler-failure-pattern-arms
 status: active
 ---
 
