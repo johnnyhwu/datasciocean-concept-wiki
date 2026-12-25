@@ -29,6 +29,7 @@ related:
   - skill-granularity-match-orchestrator
   - harness-component-cost-tiers
   - always-on-memory-anti-rot
+  - activesaddler-failure-pattern-arms
 status: active
 ---
 

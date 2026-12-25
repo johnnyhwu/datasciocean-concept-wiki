@@ -26,6 +26,7 @@ related:
   - compaction-threshold-escape-valve
   - harness2-results-cost-and-deployment
   - harness-design-conditional-system
+  - activesaddler-cost-per-patch-vs-accuracy
 status: active
 ---
 

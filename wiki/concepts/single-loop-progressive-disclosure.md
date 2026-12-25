@@ -32,6 +32,7 @@ related:
   - harness-component-cost-tiers
   - always-on-memory-anti-rot
   - harness-component-ablations
+  - activesaddler-failure-pattern-arms
 status: active
 ---
 
