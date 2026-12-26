@@ -5,7 +5,7 @@
       --indent N：印出的 YAML 每行縮排 N 個空格。貼進卡裡的主張時，填主張 `text` 同層的縮排
       （主張寫成 `- id: c1` 的清單項目時，是 2；主張在 `claims:` 底下縮排 2 時，是 4），可以直接貼不必手動對齊。
 
-- 圖只能來自 blog 內文用 image shortcode 引用的圖（featuredImage 不算）。
+- 圖只能來自 blog 內文用 image 或 diagram shortcode 引用的圖（featuredImage 不算）。
 - 已存在且內容不同的檔案會被覆寫（blog 改了圖的情況），並提醒附這張圖的主張要重審。
 - caption 與 sha256 由程式取得，不手抄；validate_card.py 會驗證兩者。
 """

@@ -1,4 +1,4 @@
-"""驗證對證者輸出並彙整退回清單（引用由程式驗證）。
+"""驗證增量對證者（Round 2 補審）輸出並彙整退回清單（引用由程式驗證）。
 
 用法：uv run python .agents/skills/distill-article/scripts/verify_audit.py <card.md> <auditor.json>
         [--only c1,c3]      只看指定主張（補審改動的主張時用）
@@ -6,7 +6,7 @@
                                      代表對證者越界讀了 blog，列入備註）
 - 對證者引用的 blog 原文必須逐字出現在 blog，否則該筆判定一律視為「找不到」。
 - 判定為「完全支持」但沒有引用的，視為「找不到」。
-- 分級（references/review-loop.md「分級退回」）：
+- 分級（references/review-loop.md「嚴重度分級」）：
     擋下（blocker）：判定為「不支持／找不到」、引用捏造、或固定錯誤屬於
         數字對不上、範圍被放大、因果說得比原文強、夾帶blog沒有的判斷、限定條件掉了、舉例變成唯一，
         或「錨點類型標錯」且卡上標的是「官方宣稱」（Stage 2 的主詞規則依賴它）。

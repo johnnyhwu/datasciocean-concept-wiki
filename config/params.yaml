@@ -1,18 +1,11 @@
 # Stage 1 所有可調參數。腳本讀這份；改數字不用動程式。
 
 blog:
-  root: blog                        # submodule 路徑（每次工作前先 git submodule update --remote）
+  root: blog                        # submodule 路徑（更新方式見 AGENTS.md「每次開始前」）
   source_file: index.zh-tw.md       # 讀哪個語言版本
 
 stage1:
-  # 雙軌獨立審查上限（見 references/review-loop.md）：
-  # Round 1 並行跑 Track A（統合對證與全文審查）+ Track B（批次獨立讀者）；有 blocker 集中修完後最多 1 輪增量補審。
-  # 若增量補審仍有 blocker，停止並升級給人，不自動放行。
-  auditor_max_rounds: 2
-  reader_max_rounds: 2
-  reader_edit_reaudit_max_rounds: 1
-  final_audit_max_rounds: 2
-  background_terms_file: config/background-terms.md
+  # 審查輪數上限與升級規則不是程式參數，見 distill-article 的 references/review-loop.md。
   # 增量補審副本模式：paragraph＝引文加所在段落（預設）；quote＝只給引文
   auditor_context: paragraph
 
@@ -24,8 +17,8 @@ wiki:
   figure_max_per_claim: 2
   figure_extensions: [.png, .jpg, .jpeg, .webp, .gif, .svg]
   figure_max_kb: 2000
-  # 開放清單（docs/card-format.md §6）。新增類型時，必須同時在 datasciocean-social-media repo 的
-  # references/anchor-writing-rules.md 定義 Stage 2 的寫法規則。
+  # 開放清單（docs/card-format.md §6）。新增類型屬於契約變更，
+  # 先照 AGENTS.md「改規則與開 PR」問人並同步下游。
   anchor_types:
     - 實驗結果
     - 設計參數
