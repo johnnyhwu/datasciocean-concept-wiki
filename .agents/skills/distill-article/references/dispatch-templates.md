@@ -3,14 +3,13 @@
 共通原則：
 - 一律派發**全新** subagent（不帶撰寫者推理、不帶上一輪審查結果）；訊息只給提示詞路徑與變數，不貼提示詞全文。
 - 提示詞檔位於 `<repo>/.agents/skills/distill-article/references/`；訊息中所有路徑一律用**絕對路徑**。
-- 下方 `S` 代表本次工作的暫存目錄 `review/`（不進 repo）：
+- 下方 `S` 代表本次工作的暫存目錄 `review/`（建在 session 的 scratchpad，不建在 repo 內）：
   - `S/limits.md`：關鍵限制表
   - `S/final/round1-final.json`：Track A 統合對證與全文審查輸出
   - `S/<card>/r1-snap.md`（與 `.fp.json`）、`accepted.json`：指紋基準
   - `S/<card>/reader.md`、`round1-reader.json`：Track B 讀者版與輸出
   - `S/<card>/aud-r2.md`、`round2-auditor.json`：Round 2 增量補審副本與輸出
-- **永遠以腳本驗證為準**（`verify_final_audit.py`、`verify_reader.py`、`verify_audit.py`），不直接採信 subagent 的口頭摘要。
-- **節省固定成本**：Round 1 全篇只需 **2 個並行 subagent**（Track A + Track B）；Round 2 增量補審把所有改動卡併成 **1 個 subagent**。
+- 每個 subagent 完成後要跑的驗證指令、輪數與退回處置，見 `review-loop.md`；這份只管派發訊息與檔案配置。
 
 ## 1. Round 1 Track A：統合對證與全文審查（1 個 subagent，與 §2 並行）
 
@@ -27,11 +26,6 @@
 除提示詞檔、BLOG_PATH、CARD_PATHS 與上述附圖外，不准讀其他檔案。
 ```
 
-驗證：
-```
-uv run python .agents/skills/distill-article/scripts/verify_final_audit.py S/final/round1-final.json <repo>/wiki/concepts/<card-1>.md <repo>/wiki/concepts/<card-2>.md --check-figures
-```
-
 ## 2. Round 1 Track B：批次獨立讀者與可用性審查（1 個 subagent，與 §1 並行）
 
 先為每張卡跑 `make_reader_copy.py <card.md> S/<card>/reader.md`。
@@ -45,11 +39,6 @@ uv run python .agents/skills/distill-article/scripts/verify_final_audit.py S/fin
 除提示詞檔、BACKGROUND_TERMS_PATH 與上述 READER_COPY 外，不准讀其他檔案。
 ```
 
-逐卡驗證：
-```
-uv run python .agents/skills/distill-article/scripts/verify_reader.py S/<card-1>/reader.md S/<card-1>/round1-reader.json
-```
-
 ## 3. Round 2 增量補審（多張卡合併成 1 個 subagent）
 
 先用 `claim_fingerprints.py diff` 找出改動主張，再用 `make_auditor_copy.py <card.md> S/<card>/aud-r2.md --only <ids>` 產生各卡補審副本（**派發前務必確認哪些受審主張有附圖，不要憑印象寫**）。
@@ -60,9 +49,4 @@ uv run python .agents/skills/distill-article/scripts/verify_reader.py S/<card-1>
 1. AUDITOR_COPY = S/<card-a>/aud-r2.md；OUT_PATH = S/<card-a>/round2-auditor.json；ONLY_CLAIMS = c3, c7
 2. AUDITOR_COPY = S/<card-b>/aud-r2.md；OUT_PATH = S/<card-b>/round2-auditor.json；ONLY_CLAIMS = c1
 除提示詞檔、上述 AUDITOR_COPY 與副本中列出的參考圖檔外，不准讀其他檔案。
-```
-
-逐份驗證：
-```
-uv run python .agents/skills/distill-article/scripts/verify_audit.py <repo>/wiki/concepts/<card-a>.md S/<card-a>/round2-auditor.json --copy S/<card-a>/aud-r2.md --only c3,c7
 ```

@@ -5,35 +5,29 @@ description: 把 DataSci Ocean 的一篇 blog 文章提煉成觀念卡（Stage 1
 
 # distill-article：blog 文章 → 高可用觀念卡
 
-輸入一篇 blog 文章（`blog/content/posts/*/<slug>/index.zh-tw.md`），輸出 `wiki/concepts/<id>.md` 的一到數張觀念卡。一般文章約 **2～4 張**（高密度多貢獻論文最多 5 張；短概念文 1～3 張），這是常見量級而非硬性目標。
+輸入一篇 blog 文章（`blog/content/posts/*/<slug>/index.zh-tw.md`），輸出 `wiki/concepts/<id>.md` 的一到數張觀念卡（張數紀律見 `mining-and-filtering.md` M5）。紅線、權責與環境準備以 repo 根目錄 `AGENTS.md` 為準，這裡不重複。
 
 ## 開始前
 
-1. 確認環境與 blog：`uv run python .agents/skills/distill-article/scripts/<name>.py`；需要時先 `git submodule update --remote`（不要 `cd blog/`）。
+1. 做完 `AGENTS.md`「每次開始前」（worktree、更新 `blog/`、環境）。
 2. 必讀契約與現況：`docs/card-format.md`、`wiki/index.md`、`config/background-terms.md`、`config/params.yaml`。
-3. 確認目標文章：若人只說「挑下一篇」，挑 `blog/content/posts/` 裡尚未建卡的文章中 `date` 最新的一篇，並在完成報告註明。**跳過綜述回流文章**：若 blog 文章 front matter 含有 `synthesis: true`（代表該文是由本 wiki 跨卡反向綜述產出），一律跳過不提煉，避免知識自我回授污染圖譜。
+3. 確認目標文章：人只說「挑下一篇」時，挑 `blog/content/posts/` 裡尚未建卡、front matter 沒有 `synthesis: true` 的文章中 `date` 最新的一篇，並在完成報告註明。人指定的文章若標了 `synthesis: true`，不提煉，回報原因。
 
-## 流程總覽（7 步高效閉環）
-
-```
-[1] 讀全文 + 建關鍵限制表 (limits.md)
- → [2] 洞見導向拆解與提案定案（先併再寫，記進報告）
- → [3] 寫卡（精煉、忠實、下游好用、附圖）
- → [4] 程式防火牆驗證（validate_card.py --claim-count 至 0 ERROR）
- → [5] Round 1 雙軌並行獨立審查（共 2 個 subagent：Track A 統合對證與全文審查 + Track B 批次獨立讀者）
- → [6] 集中修正與 Round 2 增量補審（若有 blocker，最多 1 輪增量補審；逾上限升級給人）
- → [7] 去重、雙向設 related、重建 index.md 與 clusters.md、更新 status.md 與簡報
-```
-
-**卡檔案放哪**：寫卡時直接寫在 `wiki/concepts/<id>.md`（`validate_card.py` 會在這裡驗證 `related` 與孤兒圖）；「寫入 wiki」指審查全過後重建 `wiki/index.md` 並更新 `docs/status.md`。**併卡一律在進入步驟 [5] 審查前完成。**
+## 流程（7 步）
 
 | 步驟 | 核心任務 | 細節文件 |
 |---|---|---|
-| 1–2 | 讀整篇 blog、建精簡的 `limits.md`（只記會改變用法的關鍵範圍／例外／反駁／圖說範圍）；依洞見與「所以呢」挖候選並合併定案 | `references/mining-and-filtering.md` |
-| 3 | 寫出高訊噪、下游好用的觀念卡：精準 `title`、清晰 `importance` 排序、忠實但不防禦堆砌的 `text` 與 `qualifiers`、挑選高價值附圖（`copy_figure.py`） | `references/card-writing.md` |
-| 4 | 跑 `validate_card.py <cards...> --claim-count` 直到 0 ERROR，逐條確認 HINT（strengthening_words、數字、圖表指稱） | `docs/card-format.md` §8 |
-| 5–6 | **Track A**（1 個 subagent 讀全文＋全部卡＋附圖，跑 `verify_final_audit.py --check-figures`）與 **Track B**（1 個 subagent 批次冷讀全部 `reader.md`，跑 `verify_reader.py`）**並行**；若有 blocker，集中修完後只對改動主張跑 1 輪增量補審（`make_auditor_copy.py --only` + `verify_audit.py`） | `references/review-loop.md`、`references/dispatch-templates.md`、`references/final-audit-prompt.md`、`references/reader-prompt.md`、`references/auditor-prompt.md` |
-| 7 | 去重、設 `related`（`add_related.py`）、全庫 `validate_card.py`、`build_index.py`、`build_clusters.py`、更新 `docs/status.md` 與 `docs/stage1-token-usage.md`、輸出完成報告 | `references/release.md` |
+| 1 | 讀整篇 blog，建精簡的 `limits.md`（只記會改變用法的關鍵限制） | `references/card-writing.md` §1 |
+| 2 | 依洞見與「所以呢」挖候選，**先併再寫**，提案定案（記進報告，不等人確認） | `references/mining-and-filtering.md` |
+| 3 | 寫卡：直接寫在 `wiki/concepts/<id>.md`；附圖用 `copy_figure.py` | `references/card-writing.md` |
+| 4 | `validate_card.py <cards...> --claim-count` 到 0 ERROR，逐條確認 HINT | `references/card-writing.md` §10、`docs/card-format.md` §8 |
+| 5 | Round 1 雙軌並行獨立審查（共 2 個全新 subagent）：Track A 統合對證與全文審查、Track B 批次獨立讀者 | `references/review-loop.md`、`references/dispatch-templates.md` |
+| 6 | 有 blocker 才做：集中修正＋最多 1 輪增量補審；仍有 blocker 就停下來交給人 | `references/review-loop.md`「Round 2」 |
+| 7 | 去重、設 `related`、全庫驗證、重建 `index.md` 與 `clusters.md`、更新紀錄、完成報告 | `references/release.md` |
+
+- **併卡一律在步驟 5 之前完成**，審查開始後不再併卡。
+- 卡檔在步驟 3 就位於 `wiki/concepts/`（`validate_card.py` 要在這裡查 `related` 與孤兒圖）；審查全過並做完步驟 7 才算「寫入 wiki」。
+- blog 更新了已建卡的文章：走 `references/release.md` §4，不必重跑 7 步。
 
 ## 誰做決定
 
@@ -57,7 +51,11 @@ description: 把 DataSci Ocean 的一篇 blog 文章提煉成觀念卡（Stage 1
 - 任何要標 `author_confirmed` 的條目（只能由作者本人確認）。
 - 需要改動契約（`docs/card-format.md`）、`config/background-terms.md` 或驗證腳本才走得下去。
 
-## 腳本一覽（`.agents/skills/distill-article/scripts/`）
+要不要 commit、push、開 PR 看當次指示，見 `AGENTS.md`「誰負責什麼」。
+
+## 腳本一覽
+
+都在 `.agents/skills/distill-article/scripts/`，從 repo 根目錄用 `uv run python .agents/skills/distill-article/scripts/<name>.py` 執行（各文件為求簡短常只寫檔名）；參數細節見各腳本檔頭。
 
 | 腳本 | 用途 |
 |---|---|
@@ -74,4 +72,4 @@ description: 把 DataSci Ocean 的一篇 blog 文章提煉成觀念卡（Stage 1
 | `build_clusters.py` | 掃描 `parent` 與 `related` 圖譜，重建 `wiki/clusters.md`（跨文章聚落與樞紐地圖，不手改） |
 | `wikilib.py` | 共用解析、blog 載入、正規化與逐字比對 |
 
-修改任何腳本或驗證邏輯後，必跑 `uv run python tests/test_stage1_programs.py`（見 `references/regression-tests.md`）。
+修改任何腳本或驗證邏輯後，照 `references/regression-tests.md` 跑回歸測試。

@@ -10,7 +10,7 @@ uv run python tests/test_stage1_programs.py
 
 涵蓋 `.agents/skills/distill-article/scripts/` 的每支核心腳本：
 - `validate_card.py`（結構、逐字比對、`--claim-count`、`figures` 雜湊與圖說、孤兒圖、跨卡同引文錨點一致性、`strengthening_words` HINT）
-- `copy_figure.py`、`claim_fingerprints.py`、`add_related.py`
+- `copy_figure.py`、`claim_fingerprints.py`、`add_related.py`、`build_clusters.py`
 - `make_auditor_copy.py`、`verify_audit.py`
 - `make_reader_copy.py`、`verify_reader.py`
 - `verify_final_audit.py`（含 `--check-figures` 附圖核對驗證與嚴重度分級）

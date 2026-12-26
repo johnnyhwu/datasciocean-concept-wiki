@@ -1,12 +1,12 @@
 # 觀念卡格式（Concept Card Format）
 
-這份文件是 **Stage 1（本 repo）與 Stage 2（`datasciocean-social-media` repo）之間唯一的契約**。Stage 2 把本 repo 當 submodule，只讀 `wiki/` 與本文件；Stage 1 完全不知道 Stage 2 怎麼用卡。改這份文件等於改契約，要同步檢查 Stage 2 repo 的 `cardlib.py` 與 `references/anchor-writing-rules.md`。
+這份文件是 **Stage 1（本 repo）與下游 Stage 2（`datasciocean-social-media`、`datasciocean-video`）之間的觀念卡契約**。下游把本 repo 當 submodule，唯讀取用 `wiki/`、本文件與 `config/background-terms.md`；Stage 1 不需要知道下游怎麼用卡。改這份文件等於改契約，程序與要同步的下游檔案見 `AGENTS.md`「改規則與開 PR」。
 
 ## 1. 設計原則
 
 | 原則 | 內容 |
 |---|---|
-| 解耦 | 卡只放「觀念本身」，不放任何發布格式、貼文狀態、系列的欄位。這些屬於 Stage 2 repo。新增 Reels、Shorts 都不用改卡 |
+| 解耦 | 卡只放「觀念本身」，不放任何發布格式、貼文狀態、系列的欄位。這些屬於下游 repo，新增發布格式不用改卡 |
 | 卡是事實錨點 | 卡是下游的事實錨點（Fact Anchor），而非呈現表達上限。下游引用的所有事實、數字、實驗條件、論文歸因與技術因果必須來自卡且不得扭曲；情境鋪陳、讀者痛點開場、業界背景對比、生活類比與吸引人的包裝屬於 Presentation Layer（`social-media` / `video`）職責 |
 | 圖是參考 | 主張可附 blog 的圖，但圖不是證據：主張的依據永遠是 blog 的文字。圖只供下游理解與參考，貼文要用就必須重製（§4.2） |
 | 唯一來源 | 卡上所有內容只能來自 blog。模型自己的背景知識不得混進卡 |
@@ -92,7 +92,7 @@ claims:
 |---|---|---|
 | `id` | 是 | 卡內唯一，例如 c1、c2b |
 | `role` | 是 | `thesis`（恰好一條）、`context`（至少一條，說明「這是什麼」）、`mechanism`、`anchor`、`evidence`、`evaluation`、`qualifier` |
-| `text` | 是 | 用自己的話寫，但**盡量直接用 blog 的字**（改寫得越概括，越容易被審查者退回） |
+| `text` | 是 | 用自己的話寫，忠於 blog 的事實、主詞、數字、範圍與語氣強度；流暢改寫可以，不得放大範圍或加強因果 |
 | `source_quotes` | 是 | 從 blog 逐字複製的原文，可多段。可用「…」省略中間，每個片段都必須逐字且依序出現 |
 | `anchor_type` | 是 | 見 §6，開放清單 |
 | `comparison_target` | 含數字時必填 | 這個數字是跟誰比的。blog 沒寫就留空並標 `pending_author_confirmation`，或不使用 |
@@ -124,7 +124,7 @@ blog 的圖（多半是論文的 Figure 或 Table 截圖）可以附在**用得�
     figures:
       - file: figures/adaptive-chunking/figure5.png   # 相對於 wiki/；一律是 figures/<article>/<src>
         article: adaptive-chunking                    # 必須是這張卡 sources 內的文章
-        src: figure5.png                              # blog 內文 image shortcode 的 src
+        src: figure5.png                              # blog 內文 `image` 的 src，或 `diagram` 的 desktop／src
         caption: "圖 5：Split-then-Merge 遞迴切分管線…（來源：原始論文 Figure 5）"   # blog 的圖說原文，程式驗證
         sha256: 3f2a…                                 # 圖檔雜湊，程式驗證
 ```
@@ -165,7 +165,7 @@ blog 的圖（多半是論文的 Figure 或 Table 截圖）可以附在**用得�
 
 ## 6. 錨點類型（開放清單）
 
-清單在 `config/params.yaml` 的 `wiki.anchor_types`。**新增類型時，必須同時在 `datasciocean-social-media` repo 的 `references/anchor-writing-rules.md` 定義 Stage 2 的寫法規則**，否則下游不知道該怎麼寫。
+清單在 `config/params.yaml` 的 `wiki.anchor_types`。**新增類型屬於契約變更**：下游必須同時定義它的寫法規則，否則不知道該怎麼寫（程序見 `AGENTS.md`「改規則與開 PR」）。
 
 | 類型 | 定義 |
 |---|---|
@@ -194,11 +194,7 @@ blog 的圖（多半是論文的 Figure 或 Table 截圖）可以附在**用得�
 
 **由下往上長**：一開始每個觀念都是獨立條目，同類觀念累積出兩三個實例後，才建立上層觀念。
 
-**去重流程（寫卡時）**
-1. 讀 `wiki/index.md`，找出相似觀念。
-2. 提議關係：重複（把新來源追加到既有卡的 `sources`，不新建）、實例（新建卡並設 `parent`）、相關（設 `related`）、全新。
-3. Stage 1 撰寫者判斷後寫入，並在報告列出供人推翻；判為「重複」（要改動既有卡）時由人確認。判斷錯誤會汙染整個 wiki。
-4. 觀念第一次出現的文章記 `first_appearance: true`，之後出現追加一筆來源。
+去重與設定關係的流程見 `.agents/skills/distill-article/references/release.md` §1；判為「重複」（要改動既有卡）時由人確認，判斷錯誤會汙染整個 wiki。觀念第一次出現的文章記 `first_appearance: true`，之後出現追加一筆來源。
 
 ## 8. 結構驗證（`validate_card.py`，每次寫入前執行）
 
@@ -210,7 +206,7 @@ blog 的圖（多半是論文的 Figure 或 Table 截圖）可以附在**用得�
 - 含數字的主張必有 `comparison_target`，否則狀態必須是 `pending_author_confirmation`；例外：`numeric_kind: non_comparative` 搭配允許清單內的 `numeric_reason`，且主張不得含倍數、百分比、分數、價格寫法
 - `source_quotes` 與 `qualifiers[].source_quote` 不為空，且**逐字出現在 blog**、落在 `sources.sections` 列出的小節內
 - `author_confirmed` 必有 `confirmation.date`
-- `figures`：每筆含 `file`、`article`、`src`、`caption`、`sha256`；`article` 在 `sources` 內；`file` 等於 `figures/<article>/<src>`；blog 內文有 image shortcode 引用這個 `src`；`caption` 與 blog 圖說一致；wiki 內的圖檔存在、sha256 與記錄和 blog 原圖都一致；每條主張不超過 `wiki.figure_max_per_claim` 張，副檔名與大小在 `wiki.figure_extensions`、`wiki.figure_max_kb` 內（皆在 `config/params.yaml`）。圖所在的 blog 小節不在 `sources.sections` 內只標 HINT。限定條件標 `source: figure_caption` 時，`source_quote` 必須逐字出現在這條主張自己附的圖的圖說（不檢查小節），`source` 只能是 `figure_caption`。任何主張的 `text` 若有「如圖」「見表」這類指向圖表的字眼，也標 HINT（主張必須不看圖也讀得懂）
+- `figures`：每筆含 `file`、`article`、`src`、`caption`、`sha256`；`article` 在 `sources` 內；`file` 等於 `figures/<article>/<src>`；blog 內文有 `image` 或 `diagram` shortcode 引用這個 `src`；`caption` 與 blog 圖說一致；wiki 內的圖檔存在、sha256 與記錄和 blog 原圖都一致；每條主張不超過 `wiki.figure_max_per_claim` 張，副檔名與大小在 `wiki.figure_extensions`、`wiki.figure_max_kb` 內（皆在 `config/params.yaml`）。圖所在的 blog 小節不在 `sources.sections` 內只標 HINT。限定條件標 `source: figure_caption` 時，`source_quote` 必須逐字出現在這條主張自己附的圖的圖說（不檢查小節），`source` 只能是 `figure_caption`。任何主張的 `text` 若有「如圖」「見表」這類指向圖表的字眼，也標 HINT（主張必須不看圖也讀得懂）
 - 不指定卡、驗證整個 wiki 時，`wiki/figures/` 裡沒被任何主張引用的圖（孤兒圖）會被擋下
 
 逐字比對的正規化（`wikilib.normalize`）：NFKC 統一全半形、去掉 markdown 標記（粗體、表格線、標題與清單記號、連結語法、shortcode）、去掉引號字元、去掉所有空白。blog 與引文用同一個函式。引文裡的「…」把引文切成片段，每個片段都必須逐字出現且依序。
@@ -223,7 +219,7 @@ blog 的圖（多半是論文的 Figure 或 Table 截圖）可以附在**用得�
 |---|---|---|---|
 | frontmatter 與 claims | 寫 | 讀（submodule，唯讀） | 放行、確認去重關係、確認 `author_confirmed` |
 | `wiki/figures/` | 從 blog 複製 | 讀（submodule，唯讀） | |
-| `wiki/index.md` | 程式產生 | 讀 | |
+| `wiki/index.md`、`wiki/clusters.md` | 程式產生 | 讀 | |
 | `config/background-terms.md` | 讀 | 讀 | 維護 |
 
 ## 10. 升級到資料庫的觸發條件
@@ -231,4 +227,4 @@ blog 的圖（多半是論文的 Figure 或 Table 截圖）可以附在**用得�
 markdown 永遠是唯一的真相來源，資料庫只是從它重建的查詢索引。符合下列任一條件才考慮升級：
 - 觀念數量大到 `index.md` 一次讀不完，去重需要向量檢索
 - 需要跨條目的複雜查詢
-- 要匯入成效數據做分析（未來的獨立分析系統）
+- 要匯入成效數據做分析
