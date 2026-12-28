@@ -22,6 +22,7 @@ related:
   - self-generated-rubric-feedback-loop
   - skillorchestra-results-routing-collapse
   - rrsi-results-transfer-over-evolve
+  - agent-skill-gain-vs-raw-uncertain
 status: active
 ---
 

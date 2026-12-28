@@ -22,6 +22,7 @@ related:
   - single-loop-progressive-disclosure
   - evoontology-query-over-prompt-stuffing
   - harness-tax-three-cost-sinks
+  - agent-skill-procedural-anchor
 status: active
 ---
 

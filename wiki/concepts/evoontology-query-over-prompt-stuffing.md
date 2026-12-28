@@ -30,6 +30,7 @@ related:
   - harness-component-cost-tiers
   - always-on-memory-anti-rot
   - activesaddler-failure-pattern-arms
+  - agent-skill-procedural-anchor
 status: active
 ---
 

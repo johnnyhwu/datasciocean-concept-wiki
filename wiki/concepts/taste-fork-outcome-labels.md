@@ -30,6 +30,7 @@ related:
   - taste-advice-deployment-gap
   - forward-kl-truncation-teacher-topk
   - llm-patch-validation-format-not-semantics
+  - agent-skill-distill-from-successes
 status: active
 ---
 

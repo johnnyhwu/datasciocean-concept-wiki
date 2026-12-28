@@ -28,6 +28,7 @@ related:
   - single-loop-progressive-disclosure
   - discard-history-relevance-at-the-time
   - skill-granularity-match-orchestrator
+  - agent-skill-library-precision-vs-success
 status: active
 ---
 
