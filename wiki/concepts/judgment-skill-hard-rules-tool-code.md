@@ -32,6 +32,7 @@ related:
   - skillorchestra-skill-handbook
   - harness-component-cost-tiers
   - always-on-security-insider-threat
+  - agent-skill-fixes-slips-not-judgment
 status: active
 ---
 

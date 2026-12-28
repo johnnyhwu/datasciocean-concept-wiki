@@ -27,6 +27,7 @@ related:
   - skillopt-overview
   - judgment-skill-hard-rules-tool-code
   - clm-text-steering-and-skill-evolution
+  - agent-skill-distill-from-successes
 status: active
 ---
 

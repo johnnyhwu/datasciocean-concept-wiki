@@ -27,6 +27,7 @@ related:
   - skillzip-zip-on-write-prevent-redundancy
   - skillorchestra-skill-handbook
   - ctx2skill-self-play-method
+  - agent-skill-distill-from-successes
 status: active
 ---
 
