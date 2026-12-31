@@ -1,6 +1,6 @@
 # 觀念庫圖譜聚落與跨文章樞紐（程式產生，不手改）
 
-有效觀念卡：**175** 張｜圖譜連線：**486** 條｜跨文章聚落：**1** 個｜單篇聚落：**1** 個
+有效觀念卡：**177** 張｜圖譜連線：**490** 條｜跨文章聚落：**1** 個｜單篇聚落：**1** 個
 
 ## 1. 高跨文章橋接樞紐（最適合當跨論文綜述 Blog／大片核心）
 
@@ -8,11 +8,11 @@
 
 | 樞紐卡 id | 連到外部文章數 | 跨篇鄰居數 | 總度數 | 一句話論點 | 跨篇鄰居卡 |
 |---|---|---|---|---|---|
+| `baseline-who-built-it` | 9 | 9 | 13 | 任何「新做法 A 贏過舊做法 B」的結果，都等於方法本身的功勞，加上 B 被做得多弱；當 B 是提案者自己設計的，第二項常被低估 | decisionrag-speedup-deployment-fairness, jev-speedup-claims-confounds, parsebench-leaderboard-discount, pg-results-and-expert-graph-collapse, ragu-results-peeling-confounds, rrsi-results-transfer-over-evolve …（共 9） |
 | `ragu-results-peeling-confounds` | 8 | 9 | 14 | 把 RAGU 的實驗混淆變因一層層剝掉之後，扣掉答案格式，RAGU 對 HippoRAG 2 是追平或落後、沒有任何一項贏；整套 GraphRAG 相對於純向量檢索（NaiveRAG）的淨貢獻只有 1.2 到 4.3 pp；最漂亮的 cross-over 敘事拆開來看，主要是對手掉下去，不是它爬上來 | baseline-who-built-it, clm-results-tight-budget-not-across-the-board, decisionrag-results-gain-source, jev-speedup-claims-confounds, jevact-results-gain-source, multihop-vector-vs-graphrag-pain-points …（共 9） |
 | `judgment-skill-hard-rules-tool-code` | 8 | 9 | 13 | 需要判斷的交給模型或 skill，絕對不能違反的寫進 tool 程式碼，固定的機械式步驟留給一般程式碼 | agent-skill-fixes-slips-not-judgment, always-on-security-insider-threat, claude-code-permission-blast-radius, harness-component-cost-tiers, jevact-pre-execution-gate, policy-split-derive-questions-rules …（共 9） |
 | `single-loop-progressive-disclosure` | 8 | 9 | 13 | 當初拆 subagent 的主要理由，是「所有專業知識塞進一個 prompt 會太長」；知識改成按需載入之後，這個理由就不成立了 | activesaddler-failure-pattern-arms, always-on-memory-anti-rot, claude-code-agentic-loop-and-tools, claude-code-extension-and-context, evoontology-query-over-prompt-stuffing, harness-component-ablations …（共 9） |
 | `context-chunk-keep-offload-compress-delete` | 8 | 9 | 10 | context 滿了，要決定對哪一塊做什麼：之後要逐字用到而且不大的，留在 context；之後要逐字用到但很大的，存到檔案，context 只留指標，要用時再 grep；只需要大意的，壓成摘要；已經沒用的，直接刪；結構固定、常常只改一小處的，原地編輯 | agent-cost-cache-read-dominates, always-on-sleep-wake-event-inbox, claude-code-extension-and-context, compaction-threshold-escape-valve, context-mgmt-survival-staged-elision, discard-history-relevance-at-the-time …（共 9） |
-| `baseline-who-built-it` | 8 | 8 | 12 | 任何「新做法 A 贏過舊做法 B」的結果，都等於方法本身的功勞，加上 B 被做得多弱；當 B 是提案者自己設計的，第二項常被低估 | decisionrag-speedup-deployment-fairness, jev-speedup-claims-confounds, parsebench-leaderboard-discount, pg-results-and-expert-graph-collapse, ragu-results-peeling-confounds, rrsi-results-transfer-over-evolve …（共 8） |
 | `evoontology-query-over-prompt-stuffing` | 8 | 8 | 12 | 知識該不該整包塞給 agent，取決於量有多大。可操作的判準是：任何要給 agent 的領域知識，只要量大到可能超出單輪任務需要的範圍，就該做成「agent 可以主動查、按需展開」的工具，而不是無條件塞進系統提示 | activesaddler-failure-pattern-arms, agent-skill-procedural-anchor, always-on-memory-anti-rot, harness-component-cost-tiers, pg-local-subgraph-vs-full-graph, relevance-vs-redundancy-compression …（共 8） |
 | `propose-validate-reject-evolution-loop` | 8 | 8 | 11 | blog 認為 Procedural Graphs 最值得帶走的不是圖，而是它的改進迴圈——「提案、獨立驗證集把關、被拒記錄回灌」：讓 LLM 提出對文字資產（prompt、規則、skill、圖）的修改，用沒看過的資料量化新舊版本、沒變差才採用，被拒的記下來下次提案時一併給它看；這個做法與圖無關，任何可編輯的文字資產都能套 | clm-text-steering-and-skill-evolution, ctx2skill-cross-time-replay, evoontology-evolution-loop-gate-first, harness-tuning-controlled-experiment, rrsi-proposal-acceptance-guardrails, selfindex-validation-gate …（共 8） |
 | `skillopt-blind-acceptance-gate` | 7 | 8 | 11 | SkillOpt 整套設計裡最重要的工程紀律是資料隔離：優化器只能看到訓練集 D_tr 的執行軌跡，候選技能必須在它完全看不到的 D_sel 上，平均分數嚴格大於目前技能才被接受，平手不算 | adaptive-data-reuse-winners-curse, clm-text-steering-and-skill-evolution, evoontology-evolution-loop-gate-first, propose-validate-reject-evolution-loop, rrsi-proposal-acceptance-guardrails, selfindex-validation-gate …（共 8） |
@@ -31,14 +31,14 @@
 
 ## 2. 跨文章連通聚落（Connected Components，涵蓋 ≥ 2 篇文章）
 
-### 聚落 1：以 `ragu-results-peeling-confounds` 為中心（170 張卡，橫跨 38 篇文章）
+### 聚落 1：以 `ragu-results-peeling-confounds` 為中心（172 張卡，橫跨 39 篇文章）
 
-- **涵蓋文章**：`active-saddler`, `always-on-agents`, `cer`, `cerebras-rag`, `claude-code`, `coding-agents-spend-your-money`, `context-language-models`, `corpusmap`, `ctx2skill`, `decision-rag`, `demystifying-agent-skills`, `evoontology`, `harness-design-coding-agents`, `harness-tax`, `harness2`, `is-bash-all-you-need`, `jev-as-a-judge`, `jev-mem`, `jev-overview`, `jevact`, `llm-as-a-verifier`, `parsebench`, `persona-aware-d2s`, `procedural-graphs`, `prompt-repetition`, `ragu`, `rrsi`, `sag`, `self-index`, `skill-state`, `skillopt`, `skillorchestra`, `skillzip`, `subagent-fold`, `tasteful-agent`, `universal-rag`, `videojev`, `vision-as-a-tool`
+- **涵蓋文章**：`active-saddler`, `always-on-agents`, `bitter-lesson-tool-calling`, `cer`, `cerebras-rag`, `claude-code`, `coding-agents-spend-your-money`, `context-language-models`, `corpusmap`, `ctx2skill`, `decision-rag`, `demystifying-agent-skills`, `evoontology`, `harness-design-coding-agents`, `harness-tax`, `harness2`, `is-bash-all-you-need`, `jev-as-a-judge`, `jev-mem`, `jev-overview`, `jevact`, `llm-as-a-verifier`, `parsebench`, `persona-aware-d2s`, `procedural-graphs`, `prompt-repetition`, `ragu`, `rrsi`, `sag`, `self-index`, `skill-state`, `skillopt`, `skillorchestra`, `skillzip`, `subagent-fold`, `tasteful-agent`, `universal-rag`, `videojev`, `vision-as-a-tool`
 - **成員卡（依連線度排序）**：
   - `ragu-results-peeling-confounds`（來源：`ragu`）— 把 RAGU 的實驗混淆變因一層層剝掉之後，扣掉答案格式，RAGU 對 HippoRAG 2 是追平或落後、沒有任何一項贏；整套 GraphRAG 相對於純向量檢索（NaiveRAG）的淨貢獻只有 1.2 到 4.3 pp；最漂亮的 cross-over 敘事拆開來看，主要是對手掉下去，不是它爬上來
+  - `baseline-who-built-it`（來源：`is-bash-all-you-need`）— 任何「新做法 A 贏過舊做法 B」的結果，都等於方法本身的功勞，加上 B 被做得多弱；當 B 是提案者自己設計的，第二項常被低估
   - `judgment-skill-hard-rules-tool-code`（來源：`subagent-fold`）— 需要判斷的交給模型或 skill，絕對不能違反的寫進 tool 程式碼，固定的機械式步驟留給一般程式碼
   - `single-loop-progressive-disclosure`（來源：`subagent-fold`）— 當初拆 subagent 的主要理由，是「所有專業知識塞進一個 prompt 會太長」；知識改成按需載入之後，這個理由就不成立了
-  - `baseline-who-built-it`（來源：`is-bash-all-you-need`）— 任何「新做法 A 贏過舊做法 B」的結果，都等於方法本身的功勞，加上 B 被做得多弱；當 B 是提案者自己設計的，第二項常被低估
   - `evoontology-query-over-prompt-stuffing`（來源：`evoontology`）— 知識該不該整包塞給 agent，取決於量有多大。可操作的判準是：任何要給 agent 的領域知識，只要量大到可能超出單輪任務需要的範圍，就該做成「agent 可以主動查、按需展開」的工具，而不是無條件塞進系統提示
   - `jevact-pre-execution-gate`（來源：`jevact`）— LLM agent 說錯一句話，下一輪還能更正；做錯一件事就難了。JevAct 在 agent「提出動作」和「執行動作」之間加了一道閘門，只攔兩類難以挽回的動作：寫入型工具呼叫（write call，會改變資料庫的呼叫），以及放棄或轉接真人（hand-off）；上線時 Kev 只有在很有把握時才擋下，並附上回饋，讓 agent 在有限次數內修正
   - `propose-validate-reject-evolution-loop`（來源：`procedural-graphs`）— blog 認為 Procedural Graphs 最值得帶走的不是圖，而是它的改進迴圈——「提案、獨立驗證集把關、被拒記錄回灌」：讓 LLM 提出對文字資產（prompt、規則、skill、圖）的修改，用沒看過的資料量化新舊版本、沒變差才採用，被拒的記下來下次提案時一併給它看；這個做法與圖無關，任何可編輯的文字資產都能套
@@ -65,6 +65,7 @@
   - `jev-cascade-overview`（來源：`jev-as-a-judge`）— 用 JEV 的最大標籤機率 q 當信心，沿著「有把握就採用、沒把握就轉給 GPT-6」分流，在答案能從文字讀出的任務上又準又省，在難任務與新任務上，門檻選對時準確度不掉、但省得有限
   - `jevact-results-gain-source`（來源：`jevact`）— 增益主要來自程式檢查；Kev 的額外貢獻依 agent 而定；Telecom 的大幅進步要打折看
   - `policy-split-derive-questions-rules`（來源：`jevact`）— 把「能不能做」拆成程式算得出的事實、模型讀得出的意圖、規則組得起來的邏輯，各交給擅長的一方
+  - `ptc-batching-vs-reach`（來源：`is-bash-all-you-need`）— Bash 與 PTC 都能把多個動作合成一次模型呼叫，它們的真正差別是能碰到什麼環境；PTC 是折衷：比只給 typed tools 省 token，分數大致持平，整體輸給 Bash，其中有一部分可能只是目錄覆蓋不夠
   - `retrieval-recall-not-answer-quality`（來源：`ragu`）— 檢索指標好不等於答案好：Evidence Recall 只測「該撈的撈到沒有」，完全不測「不該撈的有沒有撈進來」；只盯著 recall 類指標（撈回率、hit rate）會系統性地把系統推向「撈更多」，而最終答案品質可能不動甚至下降，所以至少要同時看 context precision，最好直接看 end-to-end 的答案指標
   - `shared-context-batched-judgments`（來源：`decision-rag`）— 多題共用一個 context 時，題目之間彼此看不到，但所有候選都寫在同一個 context 裡，每一題都是在「看過全部對手」的條件下作答，有更好的候選在場時，原本看起來還不錯的候選分數就會被壓低；再用「位置編號重疊 + 遮罩」消除題目順序偏差
   - `skillopt-overview`（來源：`skillopt`）— blog 總結 SkillOpt 真正主張的，是一種思維上的轉變：提示詞/技能的迭代，不該是黑盒子式的試錯，而應該是一套真正的優化管線，擁有深度學習領域早已視為理所當然的紀律——用成批的證據取代單一的軼事、用有界的步伐取代不受約束的重寫、用真正盲測的驗證切分取代憑感覺判斷，再加上一個較長時程的機制，防止短期的補丁侵蝕掉先前學到的教訓
@@ -88,7 +89,6 @@
   - `jevmem-read-plan-expand-stop`（來源：`jev-mem`）— Jev-Mem 的讀取是「訂計畫、逐輪展開、判斷停止」的迴圈：出發前只看問題，就決定好開哪幾種邊、每種邊有幾張票、最多走幾層；每輪沿邊找鄰居、Jev 打分、只留前 10 名；每輪開始前，「證據夠了」或「再找也沒用」就停。一條規則防找太少、一條防找不停，再加上硬上限兜底
   - `jevmem-small-scorer-controls-memory`（來源：`jev-mem`）— agent 記憶裡的這些判斷，答案都是「是／否」或一個分數，不是一段文字；判斷很多、又卡在使用者要等的路上，blog 認為這正好是一個只會打分數的小模型能接手的工作。Jev-Mem 的主張是把這些判斷全部交給一個只輸出 0 到 1 之間的分數的小模型 Jev，大 LLM 只在最後負責寫答案
   - `llm-patch-validation-format-not-semantics`（來源：`skill-state`）— 驗證只擋得住格式：任何「LLM 產生結構化輸出、程式自動套用」的設計，都要記得驗證擋不住「格式對、內容錯」
-  - `ptc-batching-vs-reach`（來源：`is-bash-all-you-need`）— Bash 與 PTC 都能把多個動作合成一次模型呼叫，它們的真正差別是能碰到什麼環境；PTC 是折衷：比只給 typed tools 省 token，分數大致持平，整體輸給 Bash，其中有一部分可能只是目錄覆蓋不夠
   - `rag-planner-single-round-vs-agentic`（來源：`cerebras-rag`）— Planner 負責路由，不負責思考夠不夠：LLM 被用來動態決定「這次該用哪些工具」，但整條處理線是決策一次、平行執行一次、synthesis 一次，沒有「證據不夠、回頭再查一輪」的迴圈，本質上是單輪 pipeline，不是 agentic loop
   - `rlcd-proper-scoring-reward`（來源：`jev-overview`）— RLCD 想解決的不是「LLM 沒有機率值」，而是「RLHF 這個訓練過程，把原本還算誠實的機率值訓練壞了」；它的 reward 不是由另一個模型的主觀判斷給的，而是直接用一條數學公式（proper scoring rule），根據猜的機率和實際發生的結果計算出來，讓模型在誠實報告自己真實機率的時候拿到的期望分數最高
   - `selfindex-validation-gate`（來源：`self-index`）— SELF-INDEX 最實用的設計是「選擇性修訂加驗證閘門」：消融實驗顯示把整個驗證機制拿掉，效果甚至比原始索引還差，所以把關不是加分項，而是讓整套機制成立的前提
@@ -97,6 +97,7 @@
   - `skillzip-typed-contract-coverage-constraint`（來源：`skillzip`）— SkillZip 先把 skill 文字解析成一份「打了型別的合約」，再用「定義一次、到處引用」的邏輯把重複的部分收斂掉，同時用一條硬性規則保證原本每一條規則的意思壓縮完都還找得到；整個瘦身過程不跑任何一次任務去驗證，論文稱這個特性為 evaluation-free
   - `skillzip-zip-on-write-prevent-redundancy`（來源：`skillzip`）— 論文的 takeaway 是「redundancy is cheaper to prevent than to remove」：冗餘「預防」比「事後清除」便宜；SkillZip 的持續壓縮模式 Zip-on-Write 在新增時就順手整理，越早開啟效果越好，不用等膨脹了才回頭處理
   - `taste-fork-outcome-labels`（來源：`tasteful-agent`）— 同一個任務的多次嘗試，在中途分歧之前完全相同，最後的結果就是岔路口那個決策的標籤：軌跡的後半段，就是前半段決策的答案卷
+  - `toolset-vs-bash-capability-crossover`（來源：`harness-design-coding-agents`）— 工具集與 Bash 之間有交叉點：對 Nemotron-3 30B，預定義工具集讓成功率在 SWE-Bench 提升 15.0 個百分點、Terminal-Bench 提升 10.1 個百分點；到了 Nemotron-3 550B 情況翻轉，純 Bash 在 SWE-Bench 成功率提升 3.6 個百分點、Terminal-Bench 提升 5.6 個百分點，成本分別下降 53% 與 30%
   - `tree-routing-bounded-by-node-descriptions`（來源：`decision-rag`）— 上層做決定時，審查員只看得到節點的短描述，看不到底下的內容；描述看不出某個分支有答案，那個分支就會被剪掉，而且救不回來，所以描述的品質直接決定整個系統的召回上限
   - `activesaddler-cost-per-patch-vs-accuracy`（來源：`active-saddler`）— 動態選題的帳要這樣算：ActiveSaddler 每個補丁的優化器端費用比 AutoSaddler 貴 45% 到 68%，但達到同樣驗證集準確率的總成本低很多——GAIA2 達到 58.5% 只要 298 美元，AutoSaddler 要 1,360 美元
   - `agent-cost-cache-read-dominates`（來源：`coding-agents-spend-your-money`）— 在 OpenHands 上跑 SWE-bench 的 coding agent，成本幾乎完全由 input token 驅動，input 與 output 比例是 153.85 比 1；帳單的主角是 cache read 而不是 output，雖然 output token 的單價大約是 cache read 的 80 倍
@@ -117,7 +118,6 @@
   - `relevance-vs-redundancy-compression`（來源：`skillzip`）— 判斷一份文件該怎麼壓縮或精簡，先問有沒有一個明確、當下的使用情境可以拿來當篩選依據：有的話用 relevance（相關性）思路，刪掉跟當下無關的；沒有、要對所有未來情境都成立的話，只能用 redundancy（重複性）思路，合併講同一件事的內容
   - `skillorchestra-skill-handbook`（來源：`skillorchestra`）— SkillOrchestra 不訓練編排器，而是從不到 50 題的成敗對照軌跡學出一本技能手冊；編排器先選模式、再查手冊依技能派工，路由知識成了一份可讀、可版控、可遷移的文件
   - `skillstate-results-cost-vs-accuracy`（來源：`skill-state`）— SKILL.state 這篇論文省錢的證據很硬，變準的證據沒那麼穩：「準確率全面提升」會隨環境的關聯密度出現反例，跨所有環境都穩定成立的優勢，只有 token 節省
-  - `toolset-vs-bash-capability-crossover`（來源：`harness-design-coding-agents`）— 工具集與 Bash 之間有交叉點：對 Nemotron-3 30B，預定義工具集讓成功率在 SWE-Bench 提升 15.0 個百分點、Terminal-Bench 提升 10.1 個百分點；到了 Nemotron-3 550B 情況翻轉，純 Bash 在 SWE-Bench 成功率提升 3.6 個百分點、Terminal-Bench 提升 5.6 個百分點，成本分別下降 53% 與 30%
   - `verifier-results-how-to-read`（來源：`llm-as-a-verifier`）— 主表只有「同一候選池」那一半能歸功給 verifier，而機器人這一列是同一個模型只改解碼方式，是最乾淨的因果證據；論文說這個分數可以兼作進度預警，但它自己的統計（成功與失敗軌跡只差 0.079）並不支持
   - `videojev-candidate-scoring`（來源：`videojev`）— VideoJev 把影片的時間定位和選擇題統一改成對候選打分：模型只做一次前向，從候選與決策符號的位置讀出隱藏狀態，交給同一個共用打分頭算分數，完全不生成答案；同一支影片的前綴只算一次
   - `videojev-speedup-vs-thinking`（來源：`videojev`）— VideoJev 準確度全面贏過同骨幹 Instruct，但論文主打的「快 100 倍以上」是對長推理的 Thinking 模式（129 倍與 100 倍）；對同樣直接答題的 Instruct，選擇題只快 1.2 倍與 1.6 倍
@@ -175,6 +175,7 @@
   - `noise-band-floor-lenient-vs-strict`（來源：`rrsi`）— 進化前先把沒改過的版本重複評分，量出分數自然晃動的幅度 δ，再決定什麼算進步；RRSI 的分數底線「候選 ≥ 歷史最高分 − δ」只擋連續小退步，運氣好的假進步會通過，要擋假進步得要求「≥ 歷史最高分 + δ」，代價是誤殺運氣差的真進步
   - `parsebench-leaderboard-discount`（來源：`parsebench`）— LlamaParse Agentic 在 ParseBench 以 84.9% 居冠，但這個第一名要打折：這是廠商自家出題的 benchmark、拿 agent pipeline 打單次呼叫，而 Overall 是五維未加權平均；只看大家都真的有在做的三個維度，領先從 13.9 分縮到 5.4 分，領先仍是真的，只是沒有排行榜看起來那麼誇張
   - `parsebench-semantic-correctness-dimensions`（來源：`parsebench`）— 當下游消費者從「人」變成「agent」，評分標準就得從「看起來像不像」改成「意思對不對」；這句話本身不新鮮，ParseBench 真正的貢獻是把它落地成五組可執行的指標
+  - `ptc-vs-json-tool-calling-audit`（來源：`bitter-lesson-tool-calling`）— 在《The Bitter Lesson of Tool Calling》這篇論文中，多個看似 PTC 落後或反超的頭條結論混雜著同一個 \n 逃逸字元軟體 bug；真正站得住腳的是高扇出下的結構性斷崖與依任務封閉度決定的範式選型規則
   - `query-abstraction-bottleneck`（來源：`self-index`）— 用抽象化當資訊瓶頸，避免生成內容照抄原文用詞：刻意把原文從生成那一步藏起來，只留一層抽象描述，逼內容在通過窄通道時被重新表達；可推廣到生成測試案例、訓練用查詢、paraphrase 等合成資料任務
   - `rule-eval-two-level-average-paired-tests`（來源：`parsebench`）— 規則式評測有兩個可以直接搬走的技巧：檢查項數量懸殊時，先按型別內部平均、再跨型別平均，數量就不再等於話語權；「該通過的」跟「不該誤判的」成對測試，再用調和平均合成，任一邊崩掉總分就跟著崩
   - `sag-results-and-gain-source`（來源：`sag`）— 論文的招牌是超邊，但績效的大頭其實來自管線設計；SAG 的結構收益主要來自字串精確匹配的 SQL JOIN，跟 embedding 品質基本無關
@@ -201,6 +202,7 @@
   - `sag-sql-vector-llm-division-and-funnel`（來源：`sag`）— SAG 的核心不是發明更強的模型，而是重新分配檢索管線裡的職責：SQL 資料庫負責確定性關聯，向量資料庫負責語意模糊擴展，LLM 負責高價值的聯合判斷
   - `slack-distillation-and-bursting`（來源：`cerebras-rag`）— 如果原始資料形式差異很大，該問的不是「要不要摘要」，而是「有沒有一個固定 schema，能把這些異質資料收斂成一致格式」
   - `slack-vector-failure-orthogonal-signals`（來源：`cerebras-rag`）— Cerebras 沒有隨便疊加幾種常見訊號了事，而是先精確診斷每種失效的根因，再找一個訊號的數學性質剛好不受那個根因影響
+  - `tool-calling-eval-design-traps`（來源：`bitter-lesson-tool-calling`）— 設計或審計 Agent 工具呼叫評測時，必須分清格式比對與真實解題、避開 echo-return 造成的假連鎖、用資源鎖定控制混淆變因，並將行為合規與結果正確拆成兩個指標
   - `vaat-results-gain-and-token-cost`（來源：`vision-as-a-tool`）— 四個多模態寫碼者加上視覺工具箱後，三個任務全部變好、3D 提升最大，純文字模型配上工具箱也能完成任務；代價是寫碼者的輸出 token 變成 2.0 到 6.4 倍
   - `verifier-three-knobs-g-k-c`（來源：`llm-as-a-verifier`）— 三個旋鈕各對付一個問題，也各有限制：G 對付解析度不足，效果明確，但成本論述自相矛盾；K 對付單次評估的隨機偏差，只降變異數、不降偏誤；C 對付評分標準本身不合理，只證明了三個比一個好
   - `cascade-complementary-errors`（來源：`jev-as-a-judge`）— 這個串接設計能成立的前提，是兩個判官錯在不同的題：如果第一階段錯的題，強判官大多答對，轉出去就能補回來；但兩邊都錯的題，怎麼轉都修不回來
