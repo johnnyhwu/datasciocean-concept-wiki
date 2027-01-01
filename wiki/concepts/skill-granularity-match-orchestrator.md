@@ -23,6 +23,7 @@ related:
   - skillopt-blind-acceptance-gate
   - evoontology-query-over-prompt-stuffing
   - tree-routing-bounded-by-node-descriptions
+  - agentbaton-strong-first-handoff
 status: active
 ---
 

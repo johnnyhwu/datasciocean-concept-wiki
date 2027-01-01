@@ -29,6 +29,7 @@ related:
   - context-chunk-keep-offload-compress-delete
   - tree-routing-bounded-by-node-descriptions
   - relevance-vs-redundancy-compression
+  - six-field-handoff-note
 status: active
 ---
 

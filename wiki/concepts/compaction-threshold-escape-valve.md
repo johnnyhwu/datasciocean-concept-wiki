@@ -22,6 +22,8 @@ related:
   - context-chunk-keep-offload-compress-delete
   - context-edit-cost-by-position
   - context-mgmt-survival-staged-elision
+  - short-window-accuracy-two-conditions
+  - compaction-savings-assumed-discount
 status: active
 ---
 

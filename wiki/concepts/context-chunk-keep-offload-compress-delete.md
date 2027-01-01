@@ -26,6 +26,7 @@ related:
   - always-on-sleep-wake-event-inbox
   - compaction-threshold-escape-valve
   - context-mgmt-survival-staged-elision
+  - six-field-handoff-note
 status: active
 ---
 

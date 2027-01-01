@@ -25,6 +25,8 @@ related:
   - discard-history-relevance-at-the-time
   - persistent-agent-goal-engineering
   - harness-component-ablations
+  - handoff-readiness-signals-external-judge
+  - six-field-handoff-note
 status: active
 ---
 
