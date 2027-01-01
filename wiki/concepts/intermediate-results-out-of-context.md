@@ -28,6 +28,7 @@ related:
   - agent-cost-cache-read-dominates
   - harness-tax-three-cost-sinks
   - context-mgmt-survival-staged-elision
+  - long-docs-selective-reading
 status: active
 ---
 

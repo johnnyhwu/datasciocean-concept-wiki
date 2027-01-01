@@ -25,6 +25,7 @@ parent: null
 related:
   - agent-cost-cache-read-dominates
   - agent-cost-high-spend-failure-signal
+  - agentbaton-strong-first-handoff
 status: active
 ---
 

@@ -25,6 +25,7 @@ related:
   - skillstate-state-replaces-history
   - context-chunk-keep-offload-compress-delete
   - harness-tax-three-cost-sinks
+  - compaction-savings-assumed-discount
 status: active
 ---
 

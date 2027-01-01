@@ -30,6 +30,7 @@ related:
   - decisionrag-speedup-deployment-fairness
   - videojev-speedup-vs-thinking
   - parsebench-leaderboard-discount
+  - compaction-savings-assumed-discount
 status: active
 ---
 
